@@ -1,6 +1,10 @@
 import React, { useEffect, useMemo, useState } from "react";
 import heroElectronicsImage from "./assets/hero-electronics.png";
 
+const baseUrl = import.meta.env.BASE_URL;
+const assetUrl = (path) => `${baseUrl}${path.replace(/^\/+/, "")}`;
+const productUrl = (id) => `${baseUrl}product/${id}`;
+
 const products = [
   { id: 1, name: "Galaxy S25 Ultra", brand: "Samsung", category: "Phones", kind: "phone", price: 129999, oldPrice: 139999, rating: "4.9", reviews: 284, color: "#b9a98b", tone: "sand", tag: "BESTSELLER", specs: "12 GB · 256 GB", deal: "Save ₹10,000", images: [
     { src: "/images/galaxy-s25-ultra/galaxy-s25-ultra-01-overview.jpg", alt: "Galaxy S25 Ultra front and rear with S Pen", label: "Overview" },
@@ -60,7 +64,7 @@ const formatPrice = (value) => `₹${value.toLocaleString("en-IN")}`;
 
 function ProductIllustration({ product, large = false }) {
   if (product.images?.length) {
-    return <img className="product-photo-cart" src={product.images[0].src} alt={product.images[0].alt} />;
+    return <img className="product-photo-cart" src={assetUrl(product.images[0].src)} alt={product.images[0].alt} />;
   }
 
   if (product.kind !== "phone") {
@@ -110,10 +114,10 @@ function ProductCard({ product, favorite, onFavorite, onAdd }) {
   return (
     <article className="product-card">
       <div className="product-visual">
-        <a className="product-visual-link" href={`/product/${product.id}`} aria-label={`View ${product.name} details`}>
+        <a className="product-visual-link" href={productUrl(product.id)} aria-label={`View ${product.name} details`}>
           <span className="product-tag">{product.tag}</span>
           {product.images?.length ? (
-            <img className="product-photo" src={product.images[selectedImage].src} alt={product.images[selectedImage].alt} />
+            <img className="product-photo" src={assetUrl(product.images[selectedImage].src)} alt={product.images[selectedImage].alt} />
           ) : <ProductIllustration product={product} />}
         </a>
         <button className={`favorite-button${favorite ? " is-favorite" : ""}`} onClick={() => onFavorite(product.id)} aria-label={`${favorite ? "Remove" : "Add"} ${product.name} ${favorite ? "from" : "to"} favorites`}>
@@ -136,9 +140,9 @@ function ProductCard({ product, favorite, onFavorite, onAdd }) {
       </div>
       <div className="product-copy">
         <div className="product-meta"><span>{product.category} · {product.brand}</span><span className="rating"><span className="rating-star">★</span> {product.rating} <small>({product.reviews})</small></span></div>
-        <h3><a href={`/product/${product.id}`}>{product.name}</a></h3>
+        <h3><a href={productUrl(product.id)}>{product.name}</a></h3>
         <p className="storage">{product.specs}</p>
-        <a className="product-details-link" href={`/product/${product.id}`}>View product details</a>
+        <a className="product-details-link" href={productUrl(product.id)}>View product details</a>
         <div className="price-row">
           <div><strong>{formatPrice(product.price)}</strong><del>{formatPrice(product.oldPrice)}</del></div>
           <span className="discount">{discount}% off</span>
@@ -156,13 +160,13 @@ function ProductDetailsPage({ product, onAdd }) {
   return (
     <main className="product-detail-page">
       <nav className="product-breadcrumbs" aria-label="Breadcrumb">
-        <a href="/">All electronics</a><span aria-hidden="true">/</span><span>{product.category}</span><span aria-hidden="true">/</span><span aria-current="page">{product.name}</span>
+        <a href={baseUrl}>All electronics</a><span aria-hidden="true">/</span><span>{product.category}</span><span aria-hidden="true">/</span><span aria-current="page">{product.name}</span>
       </nav>
       <div className="product-detail-layout">
         <section className="product-detail-gallery" aria-label={`${product.name} photos`}>
           <div className="product-detail-image-stage">
             {product.images?.length ? (
-              <img className="product-detail-image" src={product.images[selectedImage].src} alt={product.images[selectedImage].alt} />
+              <img className="product-detail-image" src={assetUrl(product.images[selectedImage].src)} alt={product.images[selectedImage].alt} />
             ) : (
               <div className="product-detail-illustration"><ProductIllustration product={product} large /></div>
             )}
@@ -178,7 +182,7 @@ function ProductDetailsPage({ product, onAdd }) {
                   aria-label={`View ${image.label} image`}
                   aria-pressed={selectedImage === index}
                 >
-                  <img src={image.src} alt="" />
+                  <img src={assetUrl(image.src)} alt="" />
                 </button>
               ))}
             </div>
@@ -209,7 +213,10 @@ function ProductDetailsPage({ product, onAdd }) {
 }
 
 function App() {
-  const productRouteMatch = window.location.pathname.match(/^\/product\/([^/]+)\/?$/);
+  const appPath = window.location.pathname.startsWith(baseUrl)
+    ? `/${window.location.pathname.slice(baseUrl.length)}`
+    : window.location.pathname;
+  const productRouteMatch = appPath.match(/^\/product\/([^/]+)\/?$/);
   const routeProduct = productRouteMatch
     ? products.find((product) => product.id === Number(productRouteMatch[1]))
     : undefined;
@@ -365,7 +372,7 @@ function App() {
       }}>
         <div className="top-strip"><span>Free delivery on orders over ₹25,000</span><span>Easy returns · Secure checkout</span></div>
         <header className="header">
-          <a className="logo" href="/" aria-label="BuyMart home"><img className="logo-image" src="/images/buymart-logo.png" alt="" /></a>
+          <a className="logo" href={baseUrl} aria-label="BuyMart home"><img className="logo-image" src={assetUrl("/images/buymart-logo.png")} alt="" /></a>
           <label className="search">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" /></svg>
             <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search phones, laptops, audio and more" aria-label="Search electronics" />
@@ -430,7 +437,7 @@ function App() {
               ) : (
                 <div className="category-menu-products">
                   {products.filter((product) => product.category === openCategoryMenu).slice(0, 6).map((product, index) => (
-                    <a key={product.id} className="category-menu-product" href={`/product/${product.id}`}>
+                    <a key={product.id} className="category-menu-product" href={productUrl(product.id)}>
                       <span className="category-menu-index">{String(index + 1).padStart(2, "0")}</span>
                       <span><strong>{product.name}</strong><small>{product.brand} · {product.specs}</small></span>
                       <strong className="category-menu-price">{formatPrice(product.price)}</strong>
@@ -451,7 +458,7 @@ function App() {
           routeProduct ? (
             <ProductDetailsPage product={routeProduct} onAdd={addToCart} />
           ) : (
-            <main className="product-not-found"><div><h1>Product not found</h1><a href="/">Back to all electronics</a></div></main>
+            <main className="product-not-found"><div><h1>Product not found</h1><a href={baseUrl}>Back to all electronics</a></div></main>
           )
         ) : (
           <>

@@ -14,3 +14,8 @@ Create a production build with:
 ```sh
 npm run build
 ```
+
+## GitHub Pages
+
+The `main` branch is deployed to GitHub Pages by the workflow in `.github/workflows/deploy.yml`.
+In the repository settings, set **Pages → Build and deployment → Source** to **GitHub Actions**.
