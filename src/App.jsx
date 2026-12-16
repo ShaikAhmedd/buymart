@@ -1,0 +1,488 @@
+import React, { useEffect, useMemo, useState } from "react";
+import heroElectronicsImage from "./assets/hero-electronics.png";
+
+const products = [
+  { id: 1, name: "Galaxy S25 Ultra", brand: "Samsung", category: "Phones", kind: "phone", price: 129999, oldPrice: 139999, rating: "4.9", reviews: 284, color: "#b9a98b", tone: "sand", tag: "BESTSELLER", specs: "12 GB · 256 GB", deal: "Save ₹10,000", images: [
+    { src: "/images/galaxy-s25-ultra/galaxy-s25-ultra-01-overview.jpg", alt: "Galaxy S25 Ultra front and rear with S Pen", label: "Overview" },
+    { src: "/images/galaxy-s25-ultra/galaxy-s25-ultra-02-rear.jpg", alt: "Galaxy S25 Ultra silver rear panel", label: "Rear" },
+    { src: "/images/galaxy-s25-ultra/galaxy-s25-ultra-03-display.jpg", alt: "Galaxy S25 Ultra display", label: "Display" },
+    { src: "/images/galaxy-s25-ultra/galaxy-s25-ultra-04-camera-detail.jpg", alt: "Galaxy S25 Ultra rear camera detail", label: "Camera" },
+    { src: "/images/galaxy-s25-ultra/galaxy-s25-ultra-05-s-pen-detail.jpg", alt: "Galaxy S25 Ultra S Pen detail", label: "S Pen" },
+  ] },
+  { id: 2, name: "iPhone 15 Pro", brand: "Apple", category: "Phones", kind: "phone", price: 119900, oldPrice: 134900, rating: "4.8", reviews: 196, color: "#8e918c", tone: "silver", tag: "PRICE DROP", specs: "8 GB · 256 GB", deal: "Save ₹15,000", images: [{ src: "/images/phones/iphone-15-pro.jpg", alt: "iPhone 15 Pro front and rear", label: "Product" }] },
+  { id: 3, name: "Pixel 8 Pro", brand: "Google", category: "Phones", kind: "phone", price: 89999, oldPrice: 106999, rating: "4.7", reviews: 142, color: "#b6c1ae", tone: "sage", tag: "TOP CAMERA", specs: "12 GB · 128 GB", deal: "Save ₹17,000", images: [{ src: "/images/phones/pixel-8-pro.jpg", alt: "Pixel 8 Pro front and rear", label: "Product" }] },
+  { id: 4, name: "OnePlus 12", brand: "OnePlus", category: "Phones", kind: "phone", price: 64999, oldPrice: 69999, rating: "4.8", reviews: 218, color: "#5c695c", tone: "forest", tag: "FAST CHARGE", specs: "12 GB · 256 GB", deal: "Save ₹5,000", images: [{ src: "/images/phones/oneplus-12.png", alt: "OnePlus 12 front and rear", label: "Product" }] },
+  { id: 5, name: "Nothing Phone (2)", brand: "Nothing", category: "Phones", kind: "phone", price: 44999, oldPrice: 49999, rating: "4.6", reviews: 105, color: "#c7c7c2", tone: "pearl", tag: "TRENDING", specs: "12 GB · 256 GB", deal: "Save ₹5,000", images: [{ src: "/images/phones/nothing-phone-2.jpeg", alt: "Nothing Phone (2) front and rear", label: "Product" }] },
+  { id: 6, name: "Xiaomi 14", brand: "Xiaomi", category: "Phones", kind: "phone", price: 69999, oldPrice: 79999, rating: "4.7", reviews: 88, color: "#8f987e", tag: "JUST IN", specs: "12 GB · 512 GB", deal: "Save ₹10,000", images: [{ src: "/images/phones/xiaomi-14.png", alt: "Xiaomi 14 front and rear", label: "Product" }] },
+  { id: 7, name: "Galaxy A55 5G", brand: "Samsung", category: "Phones", kind: "phone", price: 39999, oldPrice: 42999, rating: "4.5", reviews: 311, color: "#71828b", tone: "blue", tag: "GREAT VALUE", specs: "8 GB · 256 GB", deal: "Save ₹3,000", images: [{ src: "/images/phones/galaxy-a55-5g.jpg", alt: "Galaxy A55 5G front and rear", label: "Product" }] },
+  { id: 8, name: "iPhone 14", brand: "Apple", category: "Phones", kind: "phone", price: 59900, oldPrice: 69900, rating: "4.7", reviews: 402, color: "#bd8f88", tone: "rose", tag: "FAN FAVORITE", specs: "6 GB · 128 GB", deal: "Save ₹10,000", images: [{ src: "/images/phones/iphone-14.jpeg", alt: "iPhone 14 front and rear", label: "Product" }] },
+  { id: 9, name: "MacBook Air 13-inch M3", brand: "Apple", category: "Laptops", kind: "laptop", price: 114900, oldPrice: 124900, rating: "4.9", reviews: 176, color: "#abb0ae", tag: "LIGHT & POWERFUL", specs: "M3 · 8 GB · 256 GB SSD", deal: "Save ₹10,000", images: [{ src: "/images/macbook-air-m3.jpg", alt: "MacBook Air 13-inch M3 with teal display artwork", label: "Product" }] },
+  { id: 10, name: "ROG Zephyrus G14", brand: "ASUS", category: "Laptops", kind: "laptop", price: 164990, oldPrice: 179990, rating: "4.8", reviews: 93, color: "#66716b", tag: "GAMING PICK", specs: "Ryzen 9 · RTX 4060", deal: "Save ₹15,000", images: [{ src: "/images/products/rog-zephyrus-g14.png", alt: "ASUS ROG Zephyrus G14 laptop", label: "Product" }] },
+  { id: 11, name: "AirPods Pro (2nd Gen)", brand: "Apple", category: "Audio", kind: "earbuds", price: 24900, oldPrice: 26900, rating: "4.8", reviews: 301, color: "#f0eee7", tag: "NOISE CANCELLING", specs: "Active noise cancellation", deal: "Save ₹2,000", images: [{ src: "/images/products/airpods-pro-2.jpeg", alt: "Apple AirPods Pro (2nd Gen) earbuds", label: "Product" }] },
+  { id: 12, name: "WH-1000XM5 Headphones", brand: "Sony", category: "Audio", kind: "headphones", price: 29990, oldPrice: 34990, rating: "4.8", reviews: 227, color: "#333633", tag: "TOP RATED AUDIO", specs: "Wireless · 30-hour battery", deal: "Save ₹5,000", images: [{ src: "/images/products/sony-wh-1000xm5-headphones.jpg", alt: "Sony WH-1000XM5 headphones", label: "Product" }] },
+  { id: 13, name: "OnePlus Buds Pro 2", brand: "OnePlus", category: "Audio", kind: "earbuds", price: 11999, oldPrice: 13999, rating: "4.6", reviews: 118, color: "#788878", tag: "IMMERSIVE SOUND", specs: "Spatial audio · ANC", deal: "Save ₹2,000", images: [{ src: "/images/products/oneplus-buds-pro-2.jpg", alt: "OnePlus Buds Pro 2 earbuds and charging case", label: "Product" }] },
+  { id: 14, name: "iPad Air 11-inch", brand: "Apple", category: "Tablets", kind: "tablet", price: 59900, oldPrice: 64900, rating: "4.8", reviews: 149, color: "#819087", tag: "CREATIVE FAVORITE", specs: "M2 · 128 GB · Wi-Fi", deal: "Save ₹5,000", images: [{ src: "/images/products/ipad-air-11-inch.jpg", alt: "Apple iPad Air 11-inch front and back", label: "Product" }] },
+  { id: 15, name: "Galaxy Tab S9 FE", brand: "Samsung", category: "Tablets", kind: "tablet", price: 36999, oldPrice: 42999, rating: "4.6", reviews: 132, color: "#8a9897", tag: "S PEN INCLUDED", specs: "10.9-inch · 128 GB", deal: "Save ₹6,000", images: [{ src: "/images/products/galaxy-tab-s9-fe.jpeg", alt: "Samsung Galaxy Tab S9 FE with S Pen", label: "Product" }] },
+  { id: 16, name: "Apple Watch Series 9", brand: "Apple", category: "Wearables", kind: "watch", price: 41900, oldPrice: 44900, rating: "4.7", reviews: 163, color: "#9a7771", tag: "YOUR DAILY PLUS-ONE", specs: "45 mm · GPS · Always-On", deal: "Save ₹3,000", images: [{ src: "/images/products/apple-watch-series-9.jpg", alt: "Apple Watch Series 9", label: "Product" }] },
+  { id: 17, name: "Galaxy Watch6 Classic", brand: "Samsung", category: "Wearables", kind: "watch", price: 36999, oldPrice: 41999, rating: "4.6", reviews: 97, color: "#646965", tag: "SMART & TIMELESS", specs: "47 mm · Bluetooth", deal: "Save ₹5,000", images: [{ src: "/images/products/galaxy-watch6-classic.png", alt: "Samsung Galaxy Watch6 Classic", label: "Product" }] },
+  { id: 18, name: "PlayStation 5 Slim", brand: "Sony", category: "Gaming", kind: "console", price: 49990, oldPrice: 54990, rating: "4.9", reviews: 356, color: "#f4f3ef", tag: "GAMING FAVORITE", specs: "1 TB · Disc edition", deal: "Save ₹5,000", images: [{ src: "/images/products/playstation-5-slim.jpeg", alt: "PlayStation 5 Slim console and controller", label: "Product" }] },
+  { id: 19, name: "Alpha ZV-E10 Mirrorless", brand: "Sony", category: "Cameras", kind: "camera", price: 64990, oldPrice: 69990, rating: "4.7", reviews: 84, color: "#333633", tag: "CREATOR PICK", specs: "24.2 MP · 4K video", deal: "Save ₹5,000", images: [{ src: "/images/products/sony-alpha-zv-e10.jpg", alt: "Sony Alpha ZV-E10 mirrorless camera", label: "Product" }] },
+  { id: 20, name: "JBL Flip 6 Speaker", brand: "JBL", category: "Speakers", kind: "speaker", price: 9999, oldPrice: 11999, rating: "4.6", reviews: 207, color: "#758b71", tag: "TAKE THE SOUND", specs: "Portable · Waterproof", deal: "Save ₹2,000", images: [{ src: "/images/products/jbl-flip-6.jpeg", alt: "JBL Flip 6 portable speaker", label: "Product" }] },
+  { id: 21, name: "55-inch QLED 4K Smart TV", brand: "Samsung", category: "TVs & Monitors", kind: "display", price: 69990, oldPrice: 84990, rating: "4.8", reviews: 114, color: "#252928", tag: "MOVIE NIGHT READY", specs: "4K UHD · Smart TV", deal: "Save ₹15,000", images: [{ src: "/images/products/samsung-55-inch-qled-tv.jpeg", alt: "Samsung 55-inch QLED 4K Smart TV", label: "Product" }] },
+  { id: 22, name: "UltraGear 27-inch Gaming Monitor", brand: "LG", category: "TVs & Monitors", kind: "display", price: 24990, oldPrice: 29990, rating: "4.7", reviews: 76, color: "#373b3a", tag: "SMOOTH GAMEPLAY", specs: "QHD · 165 Hz · 1 ms", deal: "Save ₹5,000", images: [{ src: "/images/products/ultragear-27-inch-monitor.jpg", alt: "LG UltraGear 27-inch gaming monitor", label: "Product" }] },
+].map((product) => {
+  if (!product.images || product.images.length !== 1) return product;
+
+  const imageBase = `/images/product-details/product-${String(product.id).padStart(2, "0")}`;
+  return {
+    ...product,
+    images: [
+      ...product.images,
+      { src: `${imageBase}-detail-01.jpg`, alt: `${product.name} zoomed detail crop 1`, label: "Detail crop 1" },
+      { src: `${imageBase}-detail-02.jpg`, alt: `${product.name} zoomed detail crop 2`, label: "Detail crop 2" },
+    ],
+  };
+});
+
+const categories = ["All electronics", "Phones", "Laptops", "Audio", "Tablets", "Wearables", "Gaming", "TVs & Monitors", "Cameras", "Speakers"];
+const categorySymbols = {
+  Phones: "▯",
+  Laptops: "▱",
+  Audio: "♫",
+  Tablets: "▭",
+  Wearables: "◷",
+  Gaming: "✳",
+  "TVs & Monitors": "▰",
+  Cameras: "◉",
+  Speakers: "◍",
+};
+const formatPrice = (value) => `₹${value.toLocaleString("en-IN")}`;
+
+function ProductIllustration({ product, large = false }) {
+  if (product.images?.length) {
+    return <img className="product-photo-cart" src={product.images[0].src} alt={product.images[0].alt} />;
+  }
+
+  if (product.kind !== "phone") {
+    return (
+      <div className={`product-stage product-stage-${product.kind}${large ? " product-stage-large" : ""}`} style={{ "--device-color": product.color }}>
+        <div className="device-shadow" />
+        {product.kind === "laptop" && <div className="laptop"><div className="laptop-screen"><i /><span>buymart</span></div><div className="laptop-base"><i /></div></div>}
+        {product.kind === "earbuds" && <div className="earbud-case"><div className="earbud-status" /><div className="earbud earbud-left" /><div className="earbud earbud-right" /></div>}
+        {product.kind === "headphones" && <div className="headphones"><div className="headband" /><div className="head-cup head-cup-left" /><div className="head-cup head-cup-right" /></div>}
+        {product.kind === "tablet" && <div className="tablet"><div className="tablet-screen"><i /><span>CREATE&nbsp; / &nbsp;EXPLORE</span></div></div>}
+        {product.kind === "watch" && <div className="watch"><div className="watch-strap watch-strap-top" /><div className="watch-face"><div className="watch-time">10:09</div><i /></div><div className="watch-strap watch-strap-bottom" /></div>}
+        {product.kind === "console" && <div className="console"><div className="console-wing console-wing-left" /><div className="console-core"><i /><i /></div><div className="console-wing console-wing-right" /><div className="controller"><i /><b /></div></div>}
+        {product.kind === "camera" && <div className="camera"><div className="camera-top" /><div className="camera-body"><i /><span><b /></span><small>4K</small></div></div>}
+        {product.kind === "speaker" && <div className="speaker"><div className="speaker-grille"><i /><i /><i /><i /><i /><i /><i /><i /><i /></div><div className="speaker-cap" /></div>}
+        {product.kind === "display" && <div className="display"><div className="display-screen"><i /><span>4K</span></div><div className="display-neck" /><div className="display-foot" /></div>}
+      </div>
+    );
+  }
+
+  return (
+    <div className={`phone-stage${large ? " phone-stage-large" : ""}`} style={{ "--phone-color": product.color }}>
+      <div className="phone-shadow" />
+      <div className={`phone-device phone-${product.tone}`}>
+        <div className="phone-frame">
+          <div className="phone-screen">
+            <div className="screen-shine" />
+            <div className="screen-time">9:41</div>
+            <div className="screen-camera"><i /><i /><i /></div>
+            <div className="screen-orb screen-orb-one" />
+            <div className="screen-orb screen-orb-two" />
+            <div className="screen-bottom"><span /><span /><span /><span /></div>
+          </div>
+        </div>
+        <div className="phone-side-button" />
+        <div className="phone-camera-island">
+          <i /><i /><i /><b />
+        </div>
+      </div>
+      <div className="phone-reflection" />
+    </div>
+  );
+}
+
+function ProductCard({ product, favorite, onFavorite, onAdd }) {
+  const [selectedImage, setSelectedImage] = useState(0);
+  const discount = Math.round((1 - product.price / product.oldPrice) * 100);
+  return (
+    <article className="product-card">
+      <div className="product-visual">
+        <a className="product-visual-link" href={`/product/${product.id}`} aria-label={`View ${product.name} details`}>
+          <span className="product-tag">{product.tag}</span>
+          {product.images?.length ? (
+            <img className="product-photo" src={product.images[selectedImage].src} alt={product.images[selectedImage].alt} />
+          ) : <ProductIllustration product={product} />}
+        </a>
+        <button className={`favorite-button${favorite ? " is-favorite" : ""}`} onClick={() => onFavorite(product.id)} aria-label={`${favorite ? "Remove" : "Add"} ${product.name} ${favorite ? "from" : "to"} favorites`}>
+          {favorite ? "♥" : "♡"}
+        </button>
+        {product.images?.length > 1 && (
+          <div className="product-gallery-selector" role="group" aria-label={`${product.name} images`}>
+            {product.images.map((image, index) => (
+              <button
+                key={image.src}
+                type="button"
+                className={`product-gallery-dot${selectedImage === index ? " is-active" : ""}`}
+                onClick={() => setSelectedImage(index)}
+                aria-label={`View ${image.label} image`}
+                aria-pressed={selectedImage === index}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+      <div className="product-copy">
+        <div className="product-meta"><span>{product.category} · {product.brand}</span><span className="rating"><span className="rating-star">★</span> {product.rating} <small>({product.reviews})</small></span></div>
+        <h3><a href={`/product/${product.id}`}>{product.name}</a></h3>
+        <p className="storage">{product.specs}</p>
+        <a className="product-details-link" href={`/product/${product.id}`}>View product details</a>
+        <div className="price-row">
+          <div><strong>{formatPrice(product.price)}</strong><del>{formatPrice(product.oldPrice)}</del></div>
+          <span className="discount">{discount}% off</span>
+        </div>
+        <div className="card-bottom"><span>{product.deal}</span><button className="add-button" onClick={() => onAdd(product)} aria-label={`Add ${product.name} to cart`}>Add to cart <span>＋</span></button></div>
+      </div>
+    </article>
+  );
+}
+
+function ProductDetailsPage({ product, onAdd }) {
+  const [selectedImage, setSelectedImage] = useState(0);
+  const discount = Math.round((1 - product.price / product.oldPrice) * 100);
+
+  return (
+    <main className="product-detail-page">
+      <nav className="product-breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">All electronics</a><span aria-hidden="true">/</span><span>{product.category}</span><span aria-hidden="true">/</span><span aria-current="page">{product.name}</span>
+      </nav>
+      <div className="product-detail-layout">
+        <section className="product-detail-gallery" aria-label={`${product.name} photos`}>
+          <div className="product-detail-image-stage">
+            {product.images?.length ? (
+              <img className="product-detail-image" src={product.images[selectedImage].src} alt={product.images[selectedImage].alt} />
+            ) : (
+              <div className="product-detail-illustration"><ProductIllustration product={product} large /></div>
+            )}
+          </div>
+          {product.images?.length > 1 && (
+            <div className="product-detail-thumbnails" role="group" aria-label={`${product.name} image options`}>
+              {product.images.map((image, index) => (
+                <button
+                  key={image.src}
+                  type="button"
+                  className={`product-detail-thumbnail${selectedImage === index ? " is-active" : ""}`}
+                  onClick={() => setSelectedImage(index)}
+                  aria-label={`View ${image.label} image`}
+                  aria-pressed={selectedImage === index}
+                >
+                  <img src={image.src} alt="" />
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
+        <section className="product-detail-copy">
+          <span className="product-detail-id">PRODUCT ID · {product.id}</span>
+          <p className="product-detail-category">{product.category} · {product.brand}</p>
+          <h1>{product.name}</h1>
+          <p className="product-detail-rating"><span aria-label={`${product.rating} out of 5 stars`}>★ {product.rating}</span> <small>({product.reviews} reviews)</small></p>
+          <p className="product-detail-summary">{product.name} by {product.brand}, listed with {product.specs}. Review the specifications, price, and offer details below.</p>
+          <div className="product-detail-price"><strong>{formatPrice(product.price)}</strong><del>{formatPrice(product.oldPrice)}</del><span>{discount}% off</span></div>
+          <p className="product-detail-deal">{product.deal}</p>
+          <button className="product-detail-add" type="button" onClick={() => onAdd(product)}>Add to cart</button>
+          <h2>Product details</h2>
+          <dl className="product-detail-specs">
+            <div><dt>Product ID</dt><dd>{product.id}</dd></div>
+            <div><dt>Brand</dt><dd>{product.brand}</dd></div>
+            <div><dt>Category</dt><dd>{product.category}</dd></div>
+            <div><dt>Specifications</dt><dd>{product.specs}</dd></div>
+            <div><dt>Customer rating</dt><dd>★ {product.rating} · {product.reviews} reviews</dd></div>
+            <div><dt>Current offer</dt><dd>{product.deal}</dd></div>
+          </dl>
+        </section>
+      </div>
+    </main>
+  );
+}
+
+function App() {
+  const productRouteMatch = window.location.pathname.match(/^\/product\/([^/]+)\/?$/);
+  const routeProduct = productRouteMatch
+    ? products.find((product) => product.id === Number(productRouteMatch[1]))
+    : undefined;
+  const isProductPage = Boolean(productRouteMatch);
+  const [query, setQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("All electronics");
+  const [openCategoryMenu, setOpenCategoryMenu] = useState(null);
+  const [sort, setSort] = useState("featured");
+  const [favorites, setFavorites] = useState([]);
+  const [showFavorites, setShowFavorites] = useState(false);
+  const [cart, setCart] = useState([]);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [toast, setToast] = useState("");
+
+  useEffect(() => {
+    document.title = routeProduct ? `${routeProduct.name} | BuyMart` : isProductPage ? "Product not found | BuyMart" : "BuyMart — Everyday electronics";
+  }, [isProductPage, routeProduct]);
+
+  const shownProducts = useMemo(() => {
+    let result = products.filter((product) => {
+      const matchesCategory = selectedCategory === "All electronics" || product.category === selectedCategory;
+      const matchesSearch = `${product.name} ${product.brand} ${product.category} ${product.specs}`.toLowerCase().includes(query.trim().toLowerCase());
+      const matchesFavorite = !showFavorites || favorites.includes(product.id);
+      return matchesCategory && matchesSearch && matchesFavorite;
+    });
+    if (sort === "price-low") result = [...result].sort((a, b) => a.price - b.price);
+    if (sort === "price-high") result = [...result].sort((a, b) => b.price - a.price);
+    if (sort === "rating") result = [...result].sort((a, b) => Number(b.rating) - Number(a.rating));
+    return result;
+  }, [favorites, query, selectedCategory, showFavorites, sort]);
+
+  function toggleFavorite(id) {
+    setFavorites((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
+  }
+
+  function browseCategory(category, searchTerm = "") {
+    setSelectedCategory(category);
+    setQuery(searchTerm);
+    setShowFavorites(false);
+    setOpenCategoryMenu(null);
+    document.getElementById("electronics")?.scrollIntoView({ behavior: "smooth" });
+  }
+
+  function addToCart(product) {
+    setCart((current) => {
+      const existing = current.find((item) => item.id === product.id);
+      return existing
+        ? current.map((item) => item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item)
+        : [...current, { ...product, quantity: 1 }];
+    });
+    setToast(`${product.name} added to cart`);
+    window.setTimeout(() => setToast(""), 2200);
+  }
+
+  function changeQuantity(id, amount) {
+    setCart((current) => current
+      .map((item) => item.id === id ? { ...item, quantity: item.quantity + amount } : item)
+      .filter((item) => item.quantity > 0));
+  }
+
+  const cartCount = cart.reduce((total, item) => total + item.quantity, 0);
+  const cartTotal = cart.reduce((total, item) => total + item.price * item.quantity, 0);
+
+  return (
+    <>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+        :root{font-family:'DM Sans',sans-serif;color:#202720;background:#f5f4f0;font-synthesis:none;text-rendering:optimizeLegibility}
+        *{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button{cursor:pointer}
+        .app{max-width:1440px;margin:auto;padding:0 6.1%}.top-strip{height:36px;border-bottom:1px solid #e8e6df;display:flex;align-items:center;justify-content:space-between;color:#747970;font-size:10px;letter-spacing:.04em}
+        .top-strip span:last-child{color:#344738}.header{height:82px;display:grid;grid-template-columns:1fr minmax(230px,430px) 1fr;align-items:center;border-bottom:1px solid #e8e6df;gap:25px}
+        .logo{display:flex;align-items:center;width:160px;height:40px}.logo-image{display:block;width:100%;height:100%;object-fit:contain}
+        .search{height:42px;border:1px solid #deded6;border-radius:4px;display:flex;align-items:center;gap:10px;padding:0 13px;background:#fbfaf7;color:#788076}.search svg{width:16px;fill:none;stroke:currentColor;stroke-width:1.8}.search input{width:100%;border:0;outline:0;background:transparent;font-size:11px;color:#30372f}
+        .header-actions{display:flex;justify-content:flex-end;align-items:center;gap:20px}.action{position:relative;border:0;background:none;color:#343a33;font-size:11px;display:flex;align-items:center;gap:7px;padding:7px 0}.action-icon{font-size:19px;line-height:1}.count{position:absolute;top:-2px;left:13px;width:15px;height:15px;border-radius:50%;background:#405b47;color:white;font-size:9px;display:grid;place-items:center}
+        .category-navigation{position:relative;z-index:5;border-bottom:1px solid #e8e6df;background:#f5f4f0}.category-tabs{display:flex;justify-content:flex-start;gap:0;overflow-x:auto;scrollbar-width:none}.category-tabs::-webkit-scrollbar{display:none}.category-tab{display:flex;align-items:center;flex:0 0 auto;border:0;background:transparent;color:#727a70;padding:13px 8px;font-size:10px;white-space:nowrap;transition:background .18s,color .18s}.mobile-category-chevron{display:none;margin-left:auto;font-size:13px;transition:transform .18s}.category-tab.is-open .mobile-category-chevron{transform:rotate(180deg)}.category-tab.is-open,.category-tab.is-current{background:#e9ede6;color:#304536}
+        .category-menu-panel{position:absolute;top:calc(100% + 9px);left:0;right:0;width:min(760px,100%);margin:auto;padding:21px 23px 17px;border:1px solid #e3e4dc;background:#fbfaf7;box-shadow:0 22px 55px #20281f20;z-index:20;animation:dropdown-in .2s cubic-bezier(.2,.7,.25,1) both}.category-menu-bridge{position:absolute;left:0;right:0;top:-10px;height:10px}.category-menu-nub{position:absolute;top:-6px;left:50%;width:11px;height:11px;transform:translateX(-50%) rotate(45deg);border-top:1px solid #e3e4dc;border-left:1px solid #e3e4dc;background:#fbfaf7}.category-menu-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:15px;padding-bottom:13px;border-bottom:1px solid #edede7}.category-menu-heading span{font-size:8px;letter-spacing:.16em;color:#818a7d}.category-menu-heading h3{margin:5px 0 0;color:#2d3d31;font:600 19px Manrope,sans-serif;letter-spacing:-.04em}.category-menu-heading small{font-size:9px;color:#879083}
+        .category-menu-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.category-menu-category,.category-menu-product{display:flex;align-items:center;text-align:left;border:0;background:transparent;color:#39473b;text-decoration:none;transition:background .18s}.category-menu-category{gap:10px;min-height:54px;padding:9px}.category-menu-category:hover,.category-menu-product:hover{background:#f0f1eb}.category-menu-symbol{width:31px;height:31px;display:grid;place-items:center;background:#e9ede6;color:#526b52;font-size:17px}.category-menu-category span:nth-child(2),.category-menu-product span:nth-child(2){display:grid;gap:4px}.category-menu-category strong,.category-menu-product strong{font-size:10px;font-weight:600}.category-menu-category small,.category-menu-product small{font-size:8px;color:#858d82}
+        .category-menu-products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 15px}.category-menu-product{gap:10px;min-height:52px;padding:8px}.category-menu-index{color:#a1a99d;font-size:9px;font-variant-numeric:tabular-nums}.category-menu-product strong{max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.category-menu-product .category-menu-price{margin-left:auto;white-space:nowrap;color:#344a3a;font-size:10px}.category-menu-footer{display:flex;justify-content:flex-end;margin-top:12px;padding-top:12px;border-top:1px solid #edede7}.category-menu-footer button{display:flex;align-items:center;gap:10px;border:0;background:transparent;color:#405943;font-size:10px;font-weight:700}.category-menu-footer button span{font-size:15px;transition:transform .2s}.category-menu-footer button:hover span{transform:translateX(4px)}
+        @keyframes dropdown-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+        .hero{margin:30px 0 52px;min-height:390px;background:linear-gradient(112deg,#eef0e9 0%,#f1f1ec 54%,#e9ede6 100%);display:grid;grid-template-columns:1.04fr .96fr;overflow:hidden;position:relative}
+        .hero:after{content:'';position:absolute;left:52px;right:52px;bottom:0;height:1px;background:#d9ded5}
+        .hero-copy{padding:55px 0 58px 62px;align-self:center;position:relative;z-index:2}.eyebrow{font-size:9px;letter-spacing:.2em;color:#687b68;font-weight:700}.hero h1{max-width:500px;margin:17px 0 14px;font:500 clamp(39px,5.2vw,64px)/1.02 Manrope,sans-serif;letter-spacing:-.075em;color:#29392e}.hero p{margin:0;max-width:360px;color:#6b756a;font-size:12px;line-height:1.85}.hero-cta{display:inline-flex;align-items:center;gap:12px;margin-top:27px;border:0;border-bottom:1px solid #9da99a;background:transparent;color:#344a3a;padding:0 0 7px;font-size:10px;font-weight:700;letter-spacing:.02em;transition:gap .2s,color .2s}.hero-cta:hover{gap:17px;color:#607962}.add-button:hover{background:#506a53}
+        .hero-art{position:relative;display:grid;place-items:center;min-height:390px;overflow:hidden}.hero-art:before{content:'';position:absolute;width:310px;height:310px;border:1px solid #d5ddd3;border-radius:50%;right:calc(50% - 155px);top:calc(50% - 155px)}.hero-art:after{content:'';position:absolute;width:225px;height:225px;border-radius:50%;right:calc(50% - 112px);top:calc(50% - 112px);background:radial-gradient(circle,#e1e7de 0%,#e7ebe3 58%,#e9ede6 72%);animation:hero-halo 8s ease-in-out infinite}
+        .hero-featured-product{width:min(100%,500px);height:370px;position:relative;z-index:1;animation:hero-float 7s ease-in-out infinite}.hero-collage{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 24px #39394312)}
+        .hero-copy>*{animation:hero-copy-in .75s cubic-bezier(.2,.7,.25,1) both}.hero-copy>*:nth-child(2){animation-delay:.08s}.hero-copy>*:nth-child(3){animation-delay:.16s}.hero-copy>*:nth-child(4){animation-delay:.24s}
+        @keyframes hero-copy-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+        @keyframes hero-float{0%,100%{transform:translateY(1px)}50%{transform:translateY(-8px)}}
+        @keyframes hero-halo{0%,100%{transform:scale(1);opacity:.88}50%{transform:scale(1.04);opacity:1}}
+        @media(prefers-reduced-motion:reduce){.hero-copy>*,.hero-featured-product,.hero-art:after{animation:none!important}}
+        .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:17px}.section-title{margin:0;font:600 25px Manrope,sans-serif;letter-spacing:-.055em;color:#29362d}.section-subtitle{margin:6px 0 0;color:#7a8078;font-size:11px}.sort-select{border:1px solid #e0dfd8;background:#fbfaf7;color:#4f574e;padding:10px 12px;font-size:10px;outline:none}
+        .filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 23px}.filter{border:1px solid #e0dfd8;border-radius:99px;background:transparent;color:#626960;padding:8px 14px;font-size:10px}.filter.active{border-color:#344a3a;background:#344a3a;color:#fff}
+        .product-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 17px;padding-bottom:72px}.product-card{min-width:0;background:#fbfaf7;border:1px solid #ebe9e2;transition:transform .2s,box-shadow .2s}.product-card:hover{transform:translateY(-3px);box-shadow:0 13px 28px #2633260d}
+        .product-visual{height:210px;position:relative;display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,#eeede7,#e6e5de)}.product-visual-link{position:absolute;inset:0;display:grid;place-items:center;color:inherit;text-decoration:none}.product-visual-link:focus-visible{outline:2px solid var(--palette-blue);outline-offset:-3px}.product-photo{width:100%;height:100%;object-fit:contain;padding:7px 16px 23px}.product-gallery-selector{position:absolute;z-index:2;bottom:8px;left:50%;transform:translateX(-50%);display:flex;gap:6px;padding:5px 8px;border-radius:99px;background:#ffffffd9}.product-gallery-dot{width:7px;height:7px;padding:0;border:1px solid #7d8792;border-radius:50%;background:#fff}.product-gallery-dot.is-active{border-color:var(--palette-blue);background:var(--palette-blue)}.product-tag{position:absolute;top:12px;left:12px;z-index:2;color:#566454;font-size:8px;letter-spacing:.12em;font-weight:700}.favorite-button{position:absolute;top:8px;right:9px;z-index:2;border:0;background:#fbfaf7d9;border-radius:50%;width:30px;height:30px;color:#536055;font-size:19px}.favorite-button.is-favorite{color:#ba6659}
+        .phone-stage{width:100%;height:100%;display:grid;place-items:center;position:relative;perspective:700px}.phone-shadow{position:absolute;width:85px;height:160px;background:#6770631c;filter:blur(20px);transform:translate(17px,24px) rotate(12deg);border-radius:50%}.phone-device{position:relative;width:91px;height:170px;border-radius:18px;padding:4px;background:linear-gradient(135deg,#d9d4c8,var(--phone-color) 45%,#655f56);transform:rotate(-9deg) rotateY(-12deg);box-shadow:7px 9px 13px #27302638, inset 0 0 0 1px #ffffff90}.phone-frame{position:relative;width:100%;height:100%;border-radius:15px;padding:4px;background:#181b1c;overflow:hidden}.phone-screen{position:relative;height:100%;border-radius:12px;overflow:hidden;background:radial-gradient(ellipse at 68% 32%,#faf6e9 0,#e7bfa2 16%,transparent 34%),radial-gradient(ellipse at 30% 67%,#798b77 0,#415044 33%,transparent 56%),linear-gradient(145deg,#bec9b8,#68796a 50%,#28382d)}
+        .screen-shine{position:absolute;inset:0;background:linear-gradient(120deg,#ffffff47,transparent 36%,#ffffff0d 62%,transparent)}.screen-time{position:absolute;left:7px;top:10px;color:#ffffffdc;font:600 8px Manrope,sans-serif}.screen-camera{position:absolute;right:5px;top:5px;width:26px;height:9px;border-radius:9px;background:#111719;display:flex;align-items:center;justify-content:space-around}.screen-camera i{width:3px;height:3px;border-radius:50%;background:#364746}
+        .screen-orb{position:absolute;border-radius:50%;filter:blur(1px)}.screen-orb-one{width:42px;height:60px;background:#efe3d1a8;top:38px;right:-11px}.screen-orb-two{width:49px;height:51px;background:#283b356b;bottom:29px;left:-18px}.screen-bottom{position:absolute;bottom:9px;left:8px;right:8px;display:flex;justify-content:space-around}.screen-bottom span{width:8px;height:8px;border-radius:3px;background:#ffffffa8}
+        .phone-silver .phone-screen{background:radial-gradient(ellipse at 70% 27%,#fbf2e3 0,#e4c4a4 17%,transparent 35%),radial-gradient(ellipse at 30% 70%,#85918b 0,#45554c 34%,transparent 56%),linear-gradient(145deg,#bec8c1,#6c7b70 52%,#26372f)}
+        .phone-sage .phone-screen{background:radial-gradient(ellipse at 68% 28%,#fff5dc 0,#e6c6a7 18%,transparent 36%),radial-gradient(ellipse at 22% 69%,#91a184 0,#50664c 34%,transparent 55%),linear-gradient(145deg,#c7cdb5,#657b5e 53%,#263d31)}
+        .phone-forest .phone-screen{background:radial-gradient(ellipse at 65% 30%,#e8c9a0 0,#9e8058 20%,transparent 38%),radial-gradient(ellipse at 25% 72%,#95a18d 0,#455842 34%,transparent 55%),linear-gradient(145deg,#aeb49b,#465943 52%,#1d3028)}
+        .phone-pearl .phone-screen{background:radial-gradient(ellipse at 68% 28%,#f7e1d1 0,#d69c86 18%,transparent 36%),radial-gradient(ellipse at 30% 70%,#a7ada5 0,#58665c 35%,transparent 57%),linear-gradient(145deg,#c9c8bf,#65756c 55%,#28372f)}
+        .phone-olive .phone-screen{background:radial-gradient(ellipse at 67% 26%,#f2dfbd 0,#bd9770 20%,transparent 38%),radial-gradient(ellipse at 25% 72%,#86936b 0,#495b3f 34%,transparent 56%),linear-gradient(145deg,#c1c4a5,#64704c 52%,#303b2b)}
+        .phone-blue .phone-screen{background:radial-gradient(ellipse at 68% 27%,#f4dfc9 0,#ca9e87 18%,transparent 35%),radial-gradient(ellipse at 25% 72%,#82999b 0,#4a6570 34%,transparent 55%),linear-gradient(145deg,#bac8c5,#607c80 53%,#293a42)}
+        .phone-rose .phone-screen{background:radial-gradient(ellipse at 68% 27%,#f8e9d4 0,#d6a58e 18%,transparent 35%),radial-gradient(ellipse at 25% 72%,#a6a18b 0,#687154 34%,transparent 55%),linear-gradient(145deg,#d3c3b0,#89705f 54%,#433932)}
+        .phone-side-button{position:absolute;right:-2px;top:43px;width:3px;height:27px;border-radius:3px;background:#817c73}.phone-camera-island{position:absolute;left:7px;top:7px;width:30px;height:31px;border-radius:9px;background:#202322;display:grid;grid-template-columns:repeat(2,8px);grid-template-rows:repeat(2,8px);gap:3px;padding:4px}.phone-camera-island i{border-radius:50%;background:#0d1110;border:1px solid #6d716c}.phone-camera-island b{width:4px;height:4px;border-radius:50%;background:#b4a57e;align-self:center}
+        .phone-reflection{position:absolute;right:27%;top:13%;height:76%;width:3px;border-radius:4px;background:#ffffff38;transform:rotate(-9deg)}.phone-stage-large .phone-device{width:143px;height:265px;border-radius:28px;padding:6px}.phone-stage-large .phone-frame{border-radius:23px;padding:6px}.phone-stage-large .phone-screen{border-radius:18px}.phone-stage-large .phone-camera-island{transform:scale(1.3);transform-origin:top left;left:10px;top:10px}
+        .product-stage{width:100%;height:100%;position:relative;display:grid;place-items:center;overflow:hidden;perspective:700px}.device-shadow{position:absolute;width:135px;height:35px;bottom:28px;border-radius:50%;background:#59625724;filter:blur(13px)}.product-stage-large .laptop{transform:scale(1.35)}
+        .laptop{position:relative;width:158px;height:126px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;transform:rotate(-5deg);filter:drop-shadow(7px 10px 8px #20251f28)}.laptop-screen{width:137px;height:91px;border:6px solid #5d625f;border-bottom-width:8px;border-radius:9px 9px 3px 3px;background:radial-gradient(ellipse at 68% 30%,#f1d0a6 0,#c89573 17%,transparent 35%),radial-gradient(ellipse at 26% 73%,#8a9b88 0,#46594b 33%,transparent 57%),linear-gradient(135deg,#d7c5aa,#637768 60%,#273a31);position:relative;display:grid;place-items:center;color:#fff}.laptop-screen i{position:absolute;top:-5px;width:3px;height:3px;border-radius:50%;background:#171a18}.laptop-screen span{font:600 10px Manrope,sans-serif;letter-spacing:.08em;text-shadow:0 1px 5px #0007}.laptop-base{width:158px;height:12px;border-radius:2px 2px 11px 11px;background:linear-gradient(#c9cbc6,#777c78);position:relative}.laptop-base i{position:absolute;left:42%;top:0;width:25px;height:3px;background:#929691;border-radius:0 0 4px 4px}
+        .earbud-case{width:110px;height:73px;position:relative;border-radius:22px 22px 28px 28px;background:linear-gradient(145deg,#fff,var(--device-color) 76%,#d1d1ca);box-shadow:inset 0 -4px 7px #00000014,5px 12px 18px #28302625;transform:rotate(-8deg)}.earbud-case:before{content:'';position:absolute;left:0;right:0;top:20px;height:2px;background:#b8bbb5}.earbud-status{position:absolute;left:50%;top:36px;width:4px;height:4px;border-radius:50%;background:#99aa91}.earbud{position:absolute;top:-23px;width:15px;height:29px;border-radius:11px 11px 8px 8px;background:linear-gradient(90deg,#f9f8f3,#dddcd5);box-shadow:1px 3px 4px #0002}.earbud:after{content:'';position:absolute;left:4px;bottom:-6px;width:7px;height:13px;border-radius:4px;background:#eeede7}.earbud-left{left:28px;transform:rotate(-8deg)}.earbud-right{right:28px;transform:rotate(8deg)}
+        .headphones{width:137px;height:145px;position:relative;filter:drop-shadow(5px 9px 7px #0002)}.headband{position:absolute;left:20px;top:7px;width:97px;height:102px;border:12px solid var(--device-color);border-bottom:0;border-radius:60px 60px 0 0}.head-cup{position:absolute;top:82px;width:36px;height:57px;border-radius:15px;background:linear-gradient(90deg,#222522,var(--device-color) 32%,#252825);box-shadow:inset 0 0 0 3px #ffffff12}.head-cup:after{content:'';position:absolute;inset:8px 5px;border-radius:12px;background:#10121035}.head-cup-left{left:8px}.head-cup-right{right:8px}
+        .tablet{width:116px;height:157px;padding:6px;border-radius:13px;background:linear-gradient(135deg,#d6d5cd,var(--device-color) 54%,#555b56);box-shadow:7px 11px 17px #20251f2b;transform:rotate(-9deg) rotateY(-12deg)}.tablet-screen{width:100%;height:100%;border-radius:9px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 68% 30%,#f3d9b8 0,#c79176 18%,transparent 36%),radial-gradient(ellipse at 29% 70%,#81917b 0,#465949 36%,transparent 57%),linear-gradient(140deg,#d4c8ad,#70816d 55%,#293b32);display:grid;place-items:center;color:#fff}.tablet-screen i{position:absolute;left:5px;top:50%;width:3px;height:3px;border-radius:50%;background:#222}.tablet-screen span{font:600 8px Manrope,sans-serif;letter-spacing:.1em;text-shadow:0 1px 5px #0007}
+        .watch{width:96px;height:157px;position:relative;display:flex;align-items:center;flex-direction:column;filter:drop-shadow(5px 8px 8px #0002)}.watch-strap{width:42px;height:55px;background:linear-gradient(90deg,#484c48,var(--device-color),#444844);border-radius:12px}.watch-strap-top{margin-bottom:-7px}.watch-strap-bottom{margin-top:-7px}.watch-face{position:relative;z-index:1;width:77px;height:77px;border:5px solid #373b38;border-radius:24px;background:radial-gradient(circle at center,#3c5143 0,#19241f 67%);box-shadow:inset 0 0 0 2px #a4aaa2;display:grid;place-items:center;color:#f5f0dc}.watch-time{font:600 14px Manrope,sans-serif}.watch-face i{position:absolute;right:-8px;top:24px;width:4px;height:16px;border-radius:0 3px 3px 0;background:#555b56}
+        .console{width:150px;height:150px;position:relative;display:flex;align-items:center;justify-content:center;filter:drop-shadow(5px 10px 8px #24272135)}.console-core{width:48px;height:126px;border-radius:14px;background:linear-gradient(90deg,#c6c8c4,#fafaf7 35%,#d9dbd8);z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:space-around;box-shadow:inset -5px 0 6px #00000014}.console-core i{width:4px;height:4px;border-radius:50%;background:#697c71}.console-wing{width:35px;height:112px;background:linear-gradient(90deg,#f8f8f5,#d9dbd8);position:absolute;top:20px;z-index:1}.console-wing-left{left:28px;clip-path:polygon(25% 0,100% 10%,100% 100%,0 89%);border-radius:8px 0 0 15px}.console-wing-right{right:28px;clip-path:polygon(0 10%,75% 0,100% 89%,0 100%);border-radius:0 8px 15px 0}.controller{position:absolute;bottom:5px;left:42px;width:68px;height:28px;border-radius:8px 8px 15px 15px;background:#383d3a;z-index:3}.controller i,.controller b{position:absolute;width:7px;height:7px;border-radius:50%;background:#aab1aa;top:9px}.controller i{left:17px}.controller b{right:17px}
+        .camera{width:142px;height:110px;position:relative;filter:drop-shadow(6px 10px 8px #0003);transform:rotate(-5deg)}.camera-top{position:absolute;left:20px;top:13px;width:38px;height:18px;border-radius:5px 5px 0 0;background:#414542}.camera-body{position:absolute;left:6px;right:6px;top:27px;height:72px;border:5px solid #383d3a;border-radius:12px;background:linear-gradient(145deg,#707670,var(--device-color) 40%,#282c29)}.camera-body>i{position:absolute;left:14px;top:-17px;width:22px;height:12px;border-radius:4px 4px 0 0;background:#333835}.camera-body>span{position:absolute;left:50%;top:50%;width:54px;height:54px;border:7px solid #5a5f5b;border-radius:50%;background:radial-gradient(circle,#17201d 0 25%,#72827c 28% 42%,#232724 46%);transform:translate(-50%,-50%);box-shadow:0 0 0 2px #171a18}.camera-body>span b{position:absolute;left:8px;top:7px;width:8px;height:8px;border-radius:50%;background:#ffffff80}.camera-body small{position:absolute;right:6px;top:4px;color:#ddd;font-size:6px}
+        .speaker{width:73px;height:138px;border-radius:35px;background:linear-gradient(90deg,#343a35,var(--device-color) 26%,#4b544b);box-shadow:6px 11px 13px #20251f30;display:grid;place-items:center;transform:rotate(-9deg)}.speaker-grille{width:52px;height:104px;border-radius:28px;border:2px solid #ffffff20;display:grid;grid-template-columns:repeat(3,5px);grid-template-rows:repeat(3,5px);gap:9px;align-content:center;justify-content:center;background:#00000008}.speaker-grille i{width:5px;height:5px;border-radius:50%;background:#1e2420aa}.speaker-cap{position:absolute;top:12px;width:4px;height:4px;border-radius:50%;background:#c9d3be}
+        .display{width:166px;height:132px;display:flex;align-items:center;flex-direction:column;filter:drop-shadow(5px 9px 8px #24272130)}.display-screen{width:157px;height:98px;padding:5px;border:4px solid #282d2b;border-radius:6px;background:#111;position:relative}.display-screen:after{content:'';position:absolute;inset:5px;border-radius:2px;background:radial-gradient(ellipse at 68% 33%,#f0d2a4 0,#c68e75 17%,transparent 35%),radial-gradient(ellipse at 25% 72%,#819482 0,#415648 35%,transparent 55%),linear-gradient(145deg,#c7b9a2,#75846f 54%,#29392f)}.display-screen i{position:absolute;z-index:1;right:7px;top:7px;width:4px;height:4px;border-radius:50%;background:#c9d0c7}.display-screen span{position:absolute;z-index:1;right:10px;bottom:10px;color:white;font:700 8px Manrope,sans-serif;text-shadow:0 1px 5px #000}.display-neck{width:20px;height:17px;background:linear-gradient(90deg,#717773,#b7bcb7,#666c68)}.display-foot{width:68px;height:6px;border-radius:50% 50% 3px 3px;background:#707672}
+        .product-copy{padding:14px 14px 13px}.product-meta{display:flex;align-items:center;justify-content:space-between;color:#737b71;font-size:9px}.rating{color:#657b53}.rating small{color:#a0a49d;font-size:8px}.product-copy h3{margin:8px 0 4px;color:#2e382f;font:600 13px Manrope,sans-serif;letter-spacing:-.025em}.product-copy h3 a{color:inherit;text-decoration:none}.product-copy h3 a:hover{text-decoration:underline}.storage{margin:0;color:#899087;font-size:9px}.product-details-link{display:inline-block;margin-top:7px;color:var(--palette-blue);font-size:9px;text-decoration:none}.product-details-link:hover{text-decoration:underline}.price-row{display:flex;align-items:center;gap:8px;margin-top:12px}.price-row strong{font:700 14px Manrope,sans-serif;color:#26382d}.price-row del{margin-left:7px;color:#a6a69e;font-size:9px}.discount{font-size:9px;color:#5a7955}.card-bottom{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #eeece6;margin-top:11px;padding-top:10px;color:#84907d;font-size:9px}.add-button{border:0;background:#344a3a;color:white;padding:8px 9px;font-size:9px;display:flex;align-items:center;gap:6px}.add-button span{font-size:13px}
+        .product-detail-page{padding:27px 0 72px}.product-breadcrumbs{display:flex;align-items:center;gap:9px;margin-bottom:22px;color:#777985;font-size:10px}.product-breadcrumbs a{color:var(--palette-blue);text-decoration:none}.product-breadcrumbs a:hover{text-decoration:underline}.product-detail-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:42px;align-items:start}.product-detail-gallery{min-width:0}.product-detail-image-stage{height:470px;display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,#eff5fb,#f9f6ef);border:1px solid #e2e6ec}.product-detail-image{width:100%;height:100%;object-fit:contain;padding:22px}.product-detail-illustration{width:100%;height:100%;display:grid;place-items:center;overflow:hidden}.product-detail-illustration .phone-stage-large .phone-device{width:180px;height:340px}.product-detail-thumbnails{display:flex;gap:9px;margin-top:12px;overflow-x:auto}.product-detail-thumbnail{flex:0 0 68px;height:68px;padding:4px;border:1px solid #dce2e9;background:#fff}.product-detail-thumbnail.is-active{border:2px solid var(--palette-blue)}.product-detail-thumbnail img{width:100%;height:100%;object-fit:contain}.product-detail-copy{padding:8px 0}.product-detail-id,.product-detail-category{color:#737581;font-size:10px;letter-spacing:.1em}.product-detail-id{color:var(--palette-blue);font-weight:700}.product-detail-category{margin:15px 0 8px;letter-spacing:0}.product-detail-copy h1{margin:0;color:var(--palette-charcoal);font:600 clamp(28px,3.8vw,42px)/1.12 Manrope,sans-serif;letter-spacing:-.055em}.product-detail-rating{margin:14px 0;color:var(--palette-charcoal);font-size:12px}.product-detail-rating>span{color:var(--palette-charcoal)}.product-detail-rating small{color:#777985}.product-detail-summary{max-width:540px;color:#696b76;font-size:13px;line-height:1.75}.product-detail-price{display:flex;align-items:baseline;gap:12px;margin-top:20px}.product-detail-price strong{color:var(--palette-charcoal);font:700 25px Manrope,sans-serif}.product-detail-price del{color:#858791;font-size:12px}.product-detail-price span{color:var(--palette-blue);font-size:11px;font-weight:700}.product-detail-deal{margin:8px 0 17px;color:#626c5f;font-size:11px}.product-detail-add{width:100%;max-width:360px;padding:13px 18px;border:0;background:var(--palette-blue);color:#fff;font-size:12px;font-weight:700}.product-detail-add:hover{background:#2f6fae}.product-detail-copy h2{margin:26px 0 10px;color:var(--palette-charcoal);font:600 18px Manrope,sans-serif}.product-detail-specs{margin:0;border-top:1px solid #e1e5eb}.product-detail-specs div{display:grid;grid-template-columns:minmax(115px,.75fr) 1.25fr;gap:12px;padding:10px 0;border-bottom:1px solid #e1e5eb;font-size:10px}.product-detail-specs dt{color:#777985}.product-detail-specs dd{margin:0;color:var(--palette-charcoal);font-weight:600}.product-not-found{min-height:320px;display:grid;place-content:center;text-align:center}.product-not-found h1{color:var(--palette-charcoal);font:600 28px Manrope,sans-serif}.product-not-found a{color:var(--palette-blue);font-size:12px}
+        .empty-state{grid-column:1/-1;text-align:center;padding:65px 10px;color:#737b71}.empty-state h3{font:600 20px Manrope,sans-serif;color:#344a3a}
+        .footer{border-top:1px solid #e6e4dc;padding:23px 0 34px;display:flex;justify-content:space-between;color:#788075;font-size:10px}.footer strong{color:#344a3a;font:700 12px Manrope,sans-serif}
+        .overlay{position:fixed;inset:0;z-index:10;background:#17201875;display:flex;justify-content:flex-end}.cart-panel{width:min(420px,100%);height:100%;background:#f9f8f4;padding:24px;display:flex;flex-direction:column;box-shadow:-15px 0 50px #0002}.cart-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e8e6df;padding-bottom:16px}.cart-head h2{margin:0;font:600 20px Manrope,sans-serif}.close-button{border:0;background:none;font-size:24px;color:#475347}.cart-items{overflow:auto;flex:1}.cart-item{display:grid;grid-template-columns:65px 1fr auto;gap:12px;align-items:center;padding:16px 0;border-bottom:1px solid #e8e6df}.cart-item .phone-stage,.cart-item .product-stage{height:78px;background:#ecebe5}.cart-item .product-photo-cart{width:65px;height:78px;object-fit:contain;background:#ecebe5}.cart-item .phone-device{transform:scale(.38) rotate(-8deg)}.cart-item .product-stage>*:not(.device-shadow){transform:scale(.42)}.cart-item h3{font-size:11px;margin:0 0 5px}.cart-item p{font-size:10px;color:#6b756a;margin:0}.quantity{display:flex;align-items:center;gap:8px;margin-top:7px}.quantity button{border:1px solid #deded6;background:white;width:22px;height:22px}.cart-item-total{font-size:10px;font-weight:700}.cart-total{border-top:1px solid #e5e3db;padding-top:16px}.cart-total div{display:flex;justify-content:space-between;font-size:13px;font-weight:700}.cart-total p{font-size:9px;color:#81877e}.checkout{width:100%;border:0;background:#344a3a;color:#fff;padding:14px;font-weight:700;font-size:11px}.empty-cart{margin:auto;text-align:center;color:#687267;font-size:12px}.toast{position:fixed;z-index:20;bottom:24px;left:50%;transform:translateX(-50%);background:#344a3a;color:white;padding:12px 18px;box-shadow:0 5px 25px #0002;font-size:11px}
+        @media(max-width:1000px){.app{padding:0 4%}.product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.hero-copy{padding-left:34px}.header{grid-template-columns:1fr minmax(190px,360px) 1fr;gap:15px}}
+        @media(max-width:850px) and (min-width:701px){.header{grid-template-columns:auto minmax(0,1fr) auto;gap:14px}.header-actions{gap:12px}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}.hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:350px}.hero-copy{padding:42px 12px 42px 26px}.hero h1{font-size:clamp(36px,5vw,48px)}.hero-art{min-height:350px}.hero-featured-product{height:330px}.product-detail-layout{gap:26px}.product-detail-image-stage{height:400px}.product-detail-copy h1{font-size:clamp(26px,3.8vw,36px)}}
+        @media(max-width:700px){.app{padding:0 18px}.top-strip{font-size:8px}.header{height:auto;min-height:105px;grid-template-columns:1fr auto;gap:10px;padding:14px 0}.logo{width:140px;height:35px}.search{grid-column:1/-1;grid-row:2;height:38px}.header-actions{gap:15px}.action-label{display:none}.hero{grid-template-columns:1fr;margin:18px 0 33px;min-height:0}.hero:after{left:24px;right:24px}.hero-copy{padding:34px 26px 0}.hero h1{max-width:390px;font-size:clamp(38px,11vw,49px)}.hero p{font-size:11px}.hero-art{min-height:245px}.hero-art:before{width:228px;height:228px;right:calc(50% - 114px);top:8px}.hero-art:after{width:166px;height:166px;right:calc(50% - 83px);top:39px}.hero-featured-product{width:min(100%,360px);height:245px}.section-title{font-size:22px}.section-head{align-items:flex-start}.sort-select{max-width:135px;padding:8px 7px;font-size:9px}.filters{gap:6px;margin-bottom:16px}.filter{padding:7px 11px;font-size:9px}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-bottom:48px}.product-visual{height:170px}.product-copy{padding:11px 9px}.product-copy h3{font-size:11px}.price-row{flex-wrap:wrap;gap:3px}.price-row strong{font-size:12px}.price-row del{font-size:8px}.card-bottom{align-items:flex-end;gap:4px;font-size:8px}.add-button{padding:7px;font-size:8px}.phone-device{transform:scale(.88) rotate(-9deg) rotateY(-12deg)}.footer{gap:12px;align-items:center}.footer span:last-child{text-align:right}}
+        @media(max-width:700px){.category-tabs{justify-content:flex-start;flex-wrap:nowrap;overflow-x:visible}.category-tab:not(:first-child){display:none}.category-tab:first-child{width:100%;justify-content:space-between;padding:12px}.mobile-category-chevron{display:inline-block}.category-menu-panel{max-height:calc(100vh - 180px);overflow-y:auto;padding:17px 15px 13px}.category-menu-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.category-menu-products{grid-template-columns:1fr;gap:2px}.category-menu-product strong{max-width:180px}.category-menu-heading h3{font-size:17px}}
+        @media(max-width:700px){.product-detail-page{padding:18px 0 48px}.product-detail-layout{grid-template-columns:1fr;gap:22px}.product-detail-image-stage{height:min(78vw,380px)}.product-detail-copy{padding:0}.product-detail-copy h1{font-size:30px}.product-detail-specs div{grid-template-columns:110px 1fr}.product-detail-add{max-width:none}}
+        @media(max-width:370px){.app{padding:0 12px}.product-visual{height:150px}.product-tag{font-size:7px}.card-bottom{flex-direction:column;align-items:flex-start}.add-button{align-self:stretch;justify-content:center}.hero h1{font-size:33px}.category-menu-category{gap:7px;padding:7px 5px}.category-menu-category strong{font-size:9px}}
+        @media(prefers-reduced-motion:reduce){.category-menu-panel,.category-menu-footer button span{animation:none!important;transition:none!important}}
+        :root{--palette-blue:#387FC8;--palette-gold:#F3B552;--palette-charcoal:#393943;color:var(--palette-charcoal);background:#f6f7fa}
+        body{background:#f6f7fa;color:var(--palette-charcoal)}
+        .top-strip{border-color:#e1e5eb;color:#686a75}.top-strip span:last-child{color:var(--palette-charcoal)}
+        .header{border-color:#e1e5eb}
+        .search{border-color:#dbe4ef;background:#fff;color:#737582}.search input{color:var(--palette-charcoal)}.action{color:var(--palette-charcoal)}.count{background:var(--palette-blue);color:#fff}
+        .category-navigation{border-color:#e1e5eb;background:#f6f7fa}.category-tab{color:#696b76}.category-tab.is-open,.category-tab.is-current{background:#e8f1fb;color:var(--palette-blue)}
+        .category-menu-panel{border-color:#dce5ef;background:#fff;box-shadow:0 22px 55px #39394320}.category-menu-nub{border-color:#dce5ef;background:#fff}.category-menu-heading{border-color:#e9edf2}.category-menu-heading span{color:var(--palette-blue)}.category-menu-heading h3{color:var(--palette-charcoal)}.category-menu-heading small,.category-menu-category small,.category-menu-product small{color:#777985}
+        .category-menu-category,.category-menu-product{color:var(--palette-charcoal)}.category-menu-category:hover,.category-menu-product:hover{background:#f0f6fc}.category-menu-symbol{background:#fff2dc;color:#393943}.category-menu-index{color:#71727c}.category-menu-product .category-menu-price,.category-menu-footer button{color:var(--palette-blue)}.category-menu-footer{border-color:#e9edf2}
+        .hero{background:linear-gradient(112deg,#eef5fc 0%,#f8f8f7 54%,#fff5e3 100%)}.hero:after{background:#dce6f0}.eyebrow{color:var(--palette-blue)}.hero h1{color:var(--palette-charcoal)}.hero p{color:#686a75}.hero-cta{color:var(--palette-blue);border-color:var(--palette-gold)}.hero-cta:hover{color:#2869a8}.hero-art:before{border-color:#cfe0f0}.hero-art:after{background:radial-gradient(circle,#fff0d5 0%,#e8f1fa 58%,#edf3f9 72%)}
+        .section-title{color:var(--palette-charcoal)}.section-subtitle{color:#737581}.sort-select{border-color:#dce2e9;background:#fff;color:var(--palette-charcoal)}
+        .product-card{background:#fff;border-color:#e2e6ec}.product-visual{background:linear-gradient(145deg,#eff5fb,#f9f6ef)}.product-tag{color:var(--palette-blue)}.favorite-button{background:#fff;color:var(--palette-charcoal)}.favorite-button.is-favorite{background:var(--palette-gold);color:var(--palette-charcoal)}
+        .product-meta{color:#696b76}.rating{color:var(--palette-charcoal)}.rating .rating-star{color:var(--palette-gold)}.rating small,.storage{color:#777985}.product-copy h3{color:var(--palette-charcoal)}.price-row strong{color:var(--palette-charcoal)}.discount{color:var(--palette-blue)}.card-bottom{border-color:#e8ebf0;color:#777985}.add-button{background:var(--palette-blue);color:#fff}.add-button:hover{background:#2f6fae}
+        .empty-state{color:#6e707b}.empty-state h3{color:var(--palette-charcoal)}
+        .footer{border-color:#dfe3e9;color:#6d6f79}.footer strong{color:var(--palette-charcoal)}
+        .overlay{background:#393943a8}.cart-panel{background:#fff}.cart-head{border-color:#e1e5eb}.cart-head h2,.close-button{color:var(--palette-charcoal)}.cart-item{border-color:#e5e8ed}.cart-item p{color:#6f717b}.quantity button{border-color:#dce2e9;color:var(--palette-charcoal)}.cart-total{border-color:#e1e5eb}.cart-total p{color:#777985}.checkout,.toast{background:var(--palette-blue);color:#fff}.empty-cart{color:#696b76}
+        .phone-device .phone-screen,.product-stage .laptop-screen,.product-stage .tablet-screen,.product-stage .display-screen:after{background:radial-gradient(ellipse at 68% 28%,#F3B552 0%,#F3B55255 18%,transparent 38%),radial-gradient(ellipse at 27% 72%,#387FC8 0%,#387FC888 34%,transparent 58%),linear-gradient(140deg,#393943,#393943 56%,#25252e)}
+        .watch-face{background:radial-gradient(circle at center,#387FC8 0,#393943 68%);color:#fff}.watch-face i{background:var(--palette-gold)}
+        button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--palette-blue);outline-offset:3px}
+        .signin-action{padding:7px 10px;border:1px solid #cfe0f0;background:#fff;color:var(--palette-blue);transition:background .18s,border-color .18s}.signin-action:hover{background:#e8f1fb;border-color:var(--palette-blue)}.signin-action .action-label{display:inline}.signin-icon{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+        .cart-icon{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+      `}</style>
+      <div className="app" onClick={(event) => {
+        if (event.target instanceof Element && !event.target.closest(".category-navigation")) {
+          setOpenCategoryMenu(null);
+        }
+      }}>
+        <div className="top-strip"><span>Free delivery on orders over ₹25,000</span><span>Easy returns · Secure checkout</span></div>
+        <header className="header">
+          <a className="logo" href="/" aria-label="BuyMart home"><img className="logo-image" src="/images/buymart-logo.png" alt="" /></a>
+          <label className="search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" /></svg>
+            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search phones, laptops, audio and more" aria-label="Search electronics" />
+          </label>
+          <div className="header-actions">
+            <button className="action" onClick={() => setShowFavorites((current) => !current)} aria-label={showFavorites ? "Show all electronics" : "Show favorites"} aria-pressed={showFavorites}><span className="action-icon">{showFavorites ? "♥" : "♡"}</span><span className="action-label">{showFavorites ? "All electronics" : "Favorites"}</span>{favorites.length > 0 && <span className="count">{favorites.length}</span>}</button>
+            <button className="action signin-action" type="button" aria-label="Sign in" onClick={() => { setToast("Sign-in isn't connected yet"); window.setTimeout(() => setToast(""), 2200); }}>
+              <svg className="signin-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5" /><path d="M5 20c.7-3.5 3.2-5.3 7-5.3s6.3 1.8 7 5.3" /></svg>
+              <span className="action-label">Sign in</span>
+            </button>
+            <button className="action" onClick={() => setCartOpen(true)} aria-label={`Open cart${cartCount > 0 ? `, ${cartCount} items` : ""}`}><svg className="cart-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 10.1a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 1.9-1.4L21 8H6" /><circle cx="10" cy="20" r="1" /><circle cx="18" cy="20" r="1" /></svg><span className="action-label">Cart</span>{cartCount > 0 && <span className="count">{cartCount}</span>}</button>
+          </div>
+        </header>
+
+        <nav
+          className="category-navigation"
+          aria-label="Shop by category"
+          onKeyDown={(event) => {
+            if (event.key === "Escape") setOpenCategoryMenu(null);
+          }}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) setOpenCategoryMenu(null);
+          }}
+        >
+          <div className="category-tabs">
+            {categories.map((category) => (
+              <button
+                key={category}
+                type="button"
+                className={`category-tab${openCategoryMenu === category ? " is-open" : ""}${selectedCategory === category ? " is-current" : ""}`}
+                aria-expanded={openCategoryMenu === category}
+                aria-controls="category-dropdown-panel"
+                onClick={() => setOpenCategoryMenu((current) => current === category ? null : category)}
+              >
+                {category}
+                {category === "All electronics" && <span className="mobile-category-chevron" aria-hidden="true">⌄</span>}
+              </button>
+            ))}
+          </div>
+          {openCategoryMenu && (
+            <div className="category-menu-panel" id="category-dropdown-panel" role="region" aria-label={`${openCategoryMenu} menu`}>
+              <div className="category-menu-bridge" />
+              <span className="category-menu-nub" aria-hidden="true" />
+              <div className="category-menu-heading">
+                <div><span>SHOP BY CATEGORY</span><h3>{openCategoryMenu}</h3></div>
+                <small>{openCategoryMenu === "All electronics"
+                  ? `${products.length} picks across ${categories.length - 1} categories`
+                  : `${products.filter((product) => product.category === openCategoryMenu).length} products`}</small>
+              </div>
+              {openCategoryMenu === "All electronics" ? (
+                <div className="category-menu-grid">
+                  {categories.slice(1).map((category) => {
+                    const count = products.filter((product) => product.category === category).length;
+                    return (
+                      <button key={category} className="category-menu-category" type="button" onClick={() => browseCategory(category)}>
+                        <span className="category-menu-symbol" aria-hidden="true">{categorySymbols[category]}</span>
+                        <span><strong>{category}</strong><small>{count} {count === 1 ? "item" : "items"}</small></span>
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="category-menu-products">
+                  {products.filter((product) => product.category === openCategoryMenu).slice(0, 6).map((product, index) => (
+                    <a key={product.id} className="category-menu-product" href={`/product/${product.id}`}>
+                      <span className="category-menu-index">{String(index + 1).padStart(2, "0")}</span>
+                      <span><strong>{product.name}</strong><small>{product.brand} · {product.specs}</small></span>
+                      <strong className="category-menu-price">{formatPrice(product.price)}</strong>
+                    </a>
+                  ))}
+                </div>
+              )}
+              <div className="category-menu-footer">
+                <button type="button" onClick={() => browseCategory(openCategoryMenu)}>
+                  View all {openCategoryMenu === "All electronics" ? "electronics" : openCategoryMenu}<span aria-hidden="true">→</span>
+                </button>
+              </div>
+            </div>
+          )}
+        </nav>
+
+        {isProductPage ? (
+          routeProduct ? (
+            <ProductDetailsPage product={routeProduct} onAdd={addToCart} />
+          ) : (
+            <main className="product-not-found"><div><h1>Product not found</h1><a href="/">Back to all electronics</a></div></main>
+          )
+        ) : (
+          <>
+            <section className="hero">
+              <div className="hero-copy"><span className="eyebrow">THE GOOD TECH EDIT · 2026</span><h1>Thoughtful tech. Everyday magic.</h1><p>Good design, useful details, and a little joy in every upgrade. Find the right tech for how you work, play, and unwind.</p><button className="hero-cta" onClick={() => document.getElementById("electronics")?.scrollIntoView({ behavior: "smooth" })}>Explore the collection <span aria-hidden="true">→</span></button></div>
+              <div className="hero-art">
+                <div className="hero-featured-product"><img className="hero-collage" src={heroElectronicsImage} alt="Laptop, gaming console, headphones, earbuds, and smartphone" /></div>
+              </div>
+            </section>
+            <main id="electronics">
+              <div className="section-head"><div><h2 className="section-title">{showFavorites ? "Your favorites" : "Find your next favorite"}</h2><p className="section-subtitle">{shownProducts.length} electronics picks across {categories.length - 1} categories · Prices in Indian rupees</p></div><select className="sort-select" aria-label="Sort electronics" value={sort} onChange={(event) => setSort(event.target.value)}><option value="featured">Sort: Featured</option><option value="price-low">Price: Low to high</option><option value="price-high">Price: High to low</option><option value="rating">Top rated</option></select></div>
+              <div className="product-grid">
+                {shownProducts.length
+                  ? shownProducts.map((product) => <ProductCard key={product.id} product={product} favorite={favorites.includes(product.id)} onFavorite={toggleFavorite} onAdd={addToCart} />)
+                  : <div className="empty-state"><h3>{showFavorites && !favorites.length ? "No favorites just yet" : "No electronics found"}</h3><p>{showFavorites && !favorites.length ? "Tap the heart on an item to save it here." : "Try another search or choose a different category."}</p>{showFavorites && <button className="hero-cta" onClick={() => setShowFavorites(false)}>Browse all electronics</button>}</div>}
+              </div>
+            </main>
+          </>
+        )}
+        <footer className="footer"><strong>BuyMart</strong><span>Good tech. Better everyday.</span><span>© 2026 BuyMart</span></footer>
+      </div>
+
+      {cartOpen && <div className="overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) setCartOpen(false); }}><aside className="cart-panel" aria-label="Shopping cart">
+        <div className="cart-head"><h2>Your cart <span>({cartCount})</span></h2><button className="close-button" onClick={() => setCartOpen(false)} aria-label="Close cart">×</button></div>
+        {cart.length
+          ? <><div className="cart-items">{cart.map((item) => <div className="cart-item" key={item.id}><ProductIllustration product={item} /><div><h3>{item.name}</h3><p>{formatPrice(item.price)}</p><div className="quantity"><button onClick={() => changeQuantity(item.id, -1)} aria-label={`Remove one ${item.name}`}>−</button><span>{item.quantity}</span><button onClick={() => changeQuantity(item.id, 1)} aria-label={`Add one ${item.name}`}>+</button></div></div><span className="cart-item-total">{formatPrice(item.price * item.quantity)}</span></div>)}</div><div className="cart-total"><div><span>Subtotal</span><span>{formatPrice(cartTotal)}</span></div><p>Shipping and taxes calculated at checkout.</p><button className="checkout" onClick={() => { setToast("Checkout is coming soon"); window.setTimeout(() => setToast(""), 2200); }}>Continue to checkout</button></div></>
+          : <p className="empty-cart">Your cart is waiting for something smart.</p>}
+      </aside></div>}
+      {toast && <div className="toast" role="status">{toast}</div>}
+    </>
+  );
+}
+
+export default App;
