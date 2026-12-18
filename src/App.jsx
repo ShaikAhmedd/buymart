@@ -112,7 +112,7 @@ function ProductCard({ product, favorite, onFavorite, onAdd }) {
   const [selectedImage, setSelectedImage] = useState(0);
   const discount = Math.round((1 - product.price / product.oldPrice) * 100);
   return (
-    <article className="product-card">
+    <article className="product-card" id={`product-${product.id}`}>
       <div className="product-visual">
         <a className="product-visual-link" href={productUrl(product.id)} aria-label={`View ${product.name} details`}>
           <span className="product-tag">{product.tag}</span>
@@ -350,6 +350,9 @@ function App() {
     : undefined;
   const isProductPage = Boolean(productRouteMatch);
   const [query, setQuery] = useState("");
+  const [searchFocused, setSearchFocused] = useState(false);
+  const [activeSuggestionIndex, setActiveSuggestionIndex] = useState(-1);
+  const [selectedSearchProductId, setSelectedSearchProductId] = useState(null);
   const [selectedCategory, setSelectedCategory] = useState("All electronics");
   const [openCategoryMenu, setOpenCategoryMenu] = useState(null);
   const [sort, setSort] = useState("featured");
@@ -375,6 +378,68 @@ function App() {
     if (sort === "rating") result = [...result].sort((a, b) => Number(b.rating) - Number(a.rating));
     return result;
   }, [favorites, query, selectedCategory, showFavorites, sort]);
+
+  const searchSuggestions = useMemo(() => {
+    const searchTerm = query.trim().toLowerCase();
+    if (!searchTerm) return [];
+    const terms = searchTerm.split(/\s+/);
+    const searchableText = (product) =>
+      `${product.name} ${product.brand} ${product.category} ${product.specs}`.toLowerCase();
+    const matchRank = (product) => {
+      const name = product.name.toLowerCase();
+      if (name === searchTerm) return 0;
+      if (name.startsWith(searchTerm)) return 1;
+      if (terms.every((term) => name.includes(term))) return 2;
+      return 3;
+    };
+    return products
+      .filter((product) => terms.every((term) => searchableText(product).includes(term)))
+      .sort((a, b) => matchRank(a) - matchRank(b))
+      .slice(0, 6);
+  }, [query]);
+
+  useEffect(() => {
+    if (isProductPage || selectedSearchProductId === null) return undefined;
+    const timer = window.setTimeout(() => {
+      document.getElementById(`product-${selectedSearchProductId}`)?.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+      setSelectedSearchProductId(null);
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [isProductPage, selectedSearchProductId]);
+
+  function selectSearchSuggestion(product) {
+    if (isProductPage) {
+      window.location.href = productUrl(product.id);
+      return;
+    }
+    setQuery(product.name);
+    setSelectedCategory("All electronics");
+    setShowFavorites(false);
+    setSelectedSearchProductId(product.id);
+    setActiveSuggestionIndex(-1);
+    setSearchFocused(false);
+    setOpenCategoryMenu(null);
+  }
+
+  function handleSearchKeyDown(event) {
+    if (event.key === "Escape") {
+      setSearchFocused(false);
+      setActiveSuggestionIndex(-1);
+    } else if (event.key === "ArrowDown" && searchSuggestions.length) {
+      event.preventDefault();
+      setSearchFocused(true);
+      setActiveSuggestionIndex((index) => Math.min(index + 1, searchSuggestions.length - 1));
+    } else if (event.key === "ArrowUp" && searchSuggestions.length) {
+      event.preventDefault();
+      setActiveSuggestionIndex((index) => Math.max(index - 1, -1));
+    } else if (event.key === "Enter" && searchSuggestions.length) {
+      event.preventDefault();
+      selectSearchSuggestion(searchSuggestions[Math.max(activeSuggestionIndex, 0)]);
+    }
+  }
 
   function toggleFavorite(id) {
     setFavorites((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
@@ -493,6 +558,7 @@ function App() {
         button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--palette-blue);outline-offset:3px}
         .signin-action{padding:7px 10px;border:1px solid #cfe0f0;background:#fff;color:var(--palette-blue);transition:background .18s,border-color .18s}.signin-action:hover{background:#e8f1fb;border-color:var(--palette-blue)}.signin-action .action-label{display:inline}.signin-icon{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
         .cart-icon{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+        .search{position:relative;z-index:6}.search-suggestions{position:absolute;top:calc(100% + 9px);left:0;right:0;z-index:30;display:grid;gap:2px;max-height:min(420px,70vh);overflow-y:auto;padding:7px;border:1px solid #dce5ef;background:#fff;box-shadow:0 16px 36px #39394320}.search-suggestion{width:100%;min-width:0;display:flex;align-items:center;gap:10px;padding:8px;border:0;background:transparent;color:var(--palette-charcoal);text-align:left;transition:background .15s}.search-suggestion:hover,.search-suggestion.is-active{background:#f0f6fc}.search-suggestion img{flex:0 0 42px;width:42px;height:42px;object-fit:contain;background:#f3f6fa}.search-suggestion-info{min-width:0;flex:1;display:grid;gap:4px}.search-suggestion-info strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;font-weight:600}.search-suggestion-info small{color:#777985;font-size:8px}.search-suggestion-price{flex:0 0 auto;color:var(--palette-blue);font-size:10px;white-space:nowrap}.search-suggestions-empty{padding:14px;color:#777985;font-size:10px}
         .cart-total .slide-pay-wrap{display:block;width:100%;margin-top:16px}.cart-total .slide-pay{width:100%}.cart-total .slide-pay-caption{font-size:10px;font-weight:400}
         .slide-pay-wrap{margin-top:16px}.slide-pay{--slide-handle-x:0;position:relative;height:56px;padding:4px;border-radius:28px;background:#282c32;display:flex;align-items:center;overflow:hidden;touch-action:pan-y;user-select:none;transition:background .2s}.slide-pay-label{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:600;pointer-events:none;transition:opacity .15s}.slide-pay-handle{position:relative;z-index:1;flex:0 0 48px;width:48px;height:48px;border:0;border-radius:50%;background:#fff;color:#387fc8;display:grid;place-items:center;box-shadow:0 2px 8px #0003;cursor:grab;touch-action:none;transition:transform .18s cubic-bezier(.2,.7,.25,1),background .18s,color .18s}.slide-pay-handle:active{cursor:grabbing}.slide-pay-handle span{font-size:30px;line-height:1;transform:translateY(-2px)}.slide-pay.is-unavailable{background:#a33c46;animation:slide-pay-shake .35s ease-in-out}.slide-pay.is-unavailable .slide-pay-handle{background:#fff;color:#a33c46}.slide-pay-caption{display:flex;justify-content:space-between;margin-top:9px;color:#777985;font-size:10px}.slide-pay-caption strong{color:var(--palette-charcoal);font-size:11px}.slide-pay-announcement{display:block;min-height:0;margin-top:4px;color:#a33c46;font-size:9px;line-height:1.4}.slide-pay-announcement:empty{display:none}@keyframes slide-pay-shake{25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}@media(prefers-reduced-motion:reduce){.slide-pay,.slide-pay-handle,.slide-pay-label{transition:none!important}.slide-pay.is-unavailable{animation:none!important}}
       `}</style>
@@ -504,10 +570,62 @@ function App() {
         <div className="top-strip"><span>Free delivery on orders over ₹25,000</span><span>Easy returns · Secure checkout</span></div>
         <header className="header">
           <a className="logo" href={baseUrl} aria-label="BuyMart home"><img className="logo-image" src={assetUrl("/images/buymart-logo.png")} alt="" /></a>
-          <label className="search">
+          <div className="search">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" /></svg>
-            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search phones, laptops, audio and more" aria-label="Search electronics" />
-          </label>
+            <input
+              value={query}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                setSelectedSearchProductId(null);
+                setActiveSuggestionIndex(-1);
+                setSearchFocused(true);
+              }}
+              onFocus={() => setSearchFocused(true)}
+              onBlur={() => {
+                setSearchFocused(false);
+                setActiveSuggestionIndex(-1);
+              }}
+              onKeyDown={handleSearchKeyDown}
+              placeholder="Search phones, laptops, audio and more"
+              aria-label="Search electronics"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded={searchFocused && Boolean(query.trim())}
+              aria-controls={searchFocused && query.trim() ? "product-search-suggestions" : undefined}
+              aria-activedescendant={searchFocused && activeSuggestionIndex >= 0
+                ? `product-suggestion-${searchSuggestions[activeSuggestionIndex]?.id}`
+                : undefined}
+            />
+            {searchFocused && query.trim() && (
+              searchSuggestions.length ? (
+                <div className="search-suggestions" id="product-search-suggestions" role="listbox" aria-label="Product suggestions">
+                  {searchSuggestions.map((product, index) => (
+                    <button
+                      key={product.id}
+                      id={`product-suggestion-${product.id}`}
+                      type="button"
+                      role="option"
+                      aria-selected={activeSuggestionIndex === index}
+                      className={`search-suggestion${activeSuggestionIndex === index ? " is-active" : ""}`}
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={() => selectSearchSuggestion(product)}
+                    >
+                      <img src={assetUrl(product.images[0].src)} alt="" />
+                      <span className="search-suggestion-info">
+                        <strong>{product.name}</strong>
+                        <small>{product.brand} · {product.category}</small>
+                      </span>
+                      <strong className="search-suggestion-price">{formatPrice(product.price)}</strong>
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <div className="search-suggestions search-suggestions-empty" id="product-search-suggestions" role="status">
+                  No matching products
+                </div>
+              )
+            )}
+          </div>
           <div className="header-actions">
             <button className="action" onClick={() => setShowFavorites((current) => !current)} aria-label={showFavorites ? "Show all electronics" : "Show favorites"} aria-pressed={showFavorites}><span className="action-icon">{showFavorites ? "♥" : "♡"}</span><span className="action-label">{showFavorites ? "All electronics" : "Favorites"}</span>{favorites.length > 0 && <span className="count">{favorites.length}</span>}</button>
             <button className="action signin-action" type="button" aria-label="Sign in" onClick={() => { setToast("Sign-in isn't connected yet"); window.setTimeout(() => setToast(""), 2200); }}>
