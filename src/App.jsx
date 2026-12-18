@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import heroElectronicsImage from "./assets/hero-electronics.png";
 
 const baseUrl = import.meta.env.BASE_URL;
@@ -212,6 +212,134 @@ function ProductDetailsPage({ product, onAdd }) {
   );
 }
 
+function SlideToPay({ amount, onConfirm }) {
+  const trackRef = useRef(null);
+  const dragRef = useRef(null);
+  const resetTimerRef = useRef(0);
+  const positionRef = useRef(0);
+  const [position, setPosition] = useState(0);
+  const [status, setStatus] = useState("idle");
+
+  useEffect(() => () => window.clearTimeout(resetTimerRef.current), []);
+
+  function maxPosition() {
+    return Math.max(0, (trackRef.current?.clientWidth ?? 56) - 56);
+  }
+
+  function setSliderPosition(nextPosition) {
+    const next = Math.min(maxPosition(), Math.max(0, nextPosition));
+    positionRef.current = next;
+    setPosition(next);
+  }
+
+  function completePaymentAttempt() {
+    if (status !== "idle") return;
+    setSliderPosition(maxPosition());
+    setStatus("unavailable");
+    onConfirm();
+    resetTimerRef.current = window.setTimeout(() => {
+      setSliderPosition(0);
+      setStatus("idle");
+    }, 2200);
+  }
+
+  function onPointerDown(event) {
+    if (
+      status !== "idle"
+      || event.button !== 0
+      || !(event.target instanceof Element)
+      || !event.target.closest(".slide-pay-handle")
+    ) return;
+    event.preventDefault();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    dragRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startPosition: positionRef.current,
+    };
+  }
+
+  function onPointerMove(event) {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    setSliderPosition(drag.startPosition + event.clientX - drag.startX);
+  }
+
+  function onPointerUp(event) {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    dragRef.current = null;
+    if (positionRef.current >= maxPosition() * 0.9) {
+      completePaymentAttempt();
+    } else {
+      setSliderPosition(0);
+    }
+  }
+
+  function onKeyDown(event) {
+    if (status !== "idle") return;
+    const max = maxPosition();
+    if (event.key === "End") {
+      event.preventDefault();
+      completePaymentAttempt();
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      setSliderPosition(0);
+    } else if (event.key === "ArrowRight" || event.key === "ArrowUp") {
+      event.preventDefault();
+      const next = Math.min(max, positionRef.current + max / 10);
+      if (next >= max) completePaymentAttempt();
+      else setSliderPosition(next);
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowDown") {
+      event.preventDefault();
+      setSliderPosition(positionRef.current - max / 10);
+    }
+  }
+
+  const progress = maxPosition() ? Math.round((position / maxPosition()) * 100) : 0;
+  const sliderLabel = status === "unavailable" ? "Payment unavailable" : "Slide to pay";
+
+  return (
+    <div className="slide-pay-wrap">
+      <div
+        ref={trackRef}
+        className={`slide-pay${status === "unavailable" ? " is-unavailable" : ""}`}
+        role="slider"
+        tabIndex={0}
+        aria-label={`Slide to pay ${formatPrice(amount)}`}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={status === "unavailable" ? 100 : progress}
+        aria-valuetext={sliderLabel}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={() => {
+          dragRef.current = null;
+          setSliderPosition(0);
+        }}
+        onKeyDown={onKeyDown}
+      >
+        <span className="slide-pay-label" aria-hidden="true">{sliderLabel}</span>
+        <span
+          className="slide-pay-handle"
+          style={{ transform: `translateX(${status === "unavailable" ? maxPosition() : position}px)` }}
+          aria-hidden="true"
+        >
+          <span aria-hidden="true">›</span>
+        </span>
+      </div>
+      <div className="slide-pay-caption">
+        <span>Order total</span>
+        <strong>{formatPrice(amount)}</strong>
+      </div>
+      <span className="slide-pay-announcement" aria-live="polite">
+        {status === "unavailable" ? "Online payment is not connected. No charge was made." : ""}
+      </span>
+    </div>
+  );
+}
+
 function App() {
   const appPath = window.location.pathname.startsWith(baseUrl)
     ? `/${window.location.pathname.slice(baseUrl.length)}`
@@ -267,6 +395,7 @@ function App() {
         ? current.map((item) => item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item)
         : [...current, { ...product, quantity: 1 }];
     });
+    setCartOpen(true);
     setToast(`${product.name} added to cart`);
     window.setTimeout(() => setToast(""), 2200);
   }
@@ -291,10 +420,10 @@ function App() {
         .logo{display:flex;align-items:center;width:160px;height:40px}.logo-image{display:block;width:100%;height:100%;object-fit:contain}
         .search{height:42px;border:1px solid #deded6;border-radius:4px;display:flex;align-items:center;gap:10px;padding:0 13px;background:#fbfaf7;color:#788076}.search svg{width:16px;fill:none;stroke:currentColor;stroke-width:1.8}.search input{width:100%;border:0;outline:0;background:transparent;font-size:11px;color:#30372f}
         .header-actions{display:flex;justify-content:flex-end;align-items:center;gap:20px}.action{position:relative;border:0;background:none;color:#343a33;font-size:11px;display:flex;align-items:center;gap:7px;padding:7px 0}.action-icon{font-size:19px;line-height:1}.count{position:absolute;top:-2px;left:13px;width:15px;height:15px;border-radius:50%;background:#405b47;color:white;font-size:9px;display:grid;place-items:center}
-        .category-navigation{position:relative;z-index:5;border-bottom:1px solid #e8e6df;background:#f5f4f0}.category-tabs{display:flex;justify-content:flex-start;gap:0;overflow-x:auto;scrollbar-width:none}.category-tabs::-webkit-scrollbar{display:none}.category-tab{display:flex;align-items:center;flex:0 0 auto;border:0;background:transparent;color:#727a70;padding:13px 8px;font-size:10px;white-space:nowrap;transition:background .18s,color .18s}.mobile-category-chevron{display:none;margin-left:auto;font-size:13px;transition:transform .18s}.category-tab.is-open .mobile-category-chevron{transform:rotate(180deg)}.category-tab.is-open,.category-tab.is-current{background:#e9ede6;color:#304536}
+        .category-navigation{position:relative;z-index:5;border-bottom:1px solid #e8e6df;background:#f5f4f0}.category-tabs{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:0;overflow-x:auto;scrollbar-width:none}.category-tabs::-webkit-scrollbar{display:none}.category-tab{display:flex;align-items:center;justify-content:center;min-width:0;border:0;background:transparent;color:#727a70;padding:13px 5px;font-size:10px;white-space:nowrap;text-align:center;transition:background .18s,color .18s}.mobile-category-chevron{display:none;margin-left:auto;font-size:13px;transition:transform .18s}.category-tab.is-open .mobile-category-chevron{transform:rotate(180deg)}.category-tab.is-open,.category-tab.is-current{background:#e9ede6;color:#304536}
         .category-menu-panel{position:absolute;top:calc(100% + 9px);left:0;right:0;width:min(760px,100%);margin:auto;padding:21px 23px 17px;border:1px solid #e3e4dc;background:#fbfaf7;box-shadow:0 22px 55px #20281f20;z-index:20;animation:dropdown-in .2s cubic-bezier(.2,.7,.25,1) both}.category-menu-bridge{position:absolute;left:0;right:0;top:-10px;height:10px}.category-menu-nub{position:absolute;top:-6px;left:50%;width:11px;height:11px;transform:translateX(-50%) rotate(45deg);border-top:1px solid #e3e4dc;border-left:1px solid #e3e4dc;background:#fbfaf7}.category-menu-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:15px;padding-bottom:13px;border-bottom:1px solid #edede7}.category-menu-heading span{font-size:8px;letter-spacing:.16em;color:#818a7d}.category-menu-heading h3{margin:5px 0 0;color:#2d3d31;font:600 19px Manrope,sans-serif;letter-spacing:-.04em}.category-menu-heading small{font-size:9px;color:#879083}
         .category-menu-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.category-menu-category,.category-menu-product{display:flex;align-items:center;text-align:left;border:0;background:transparent;color:#39473b;text-decoration:none;transition:background .18s}.category-menu-category{gap:10px;min-height:54px;padding:9px}.category-menu-category:hover,.category-menu-product:hover{background:#f0f1eb}.category-menu-symbol{width:31px;height:31px;display:grid;place-items:center;background:#e9ede6;color:#526b52;font-size:17px}.category-menu-category span:nth-child(2),.category-menu-product span:nth-child(2){display:grid;gap:4px}.category-menu-category strong,.category-menu-product strong{font-size:10px;font-weight:600}.category-menu-category small,.category-menu-product small{font-size:8px;color:#858d82}
-        .category-menu-products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 15px}.category-menu-product{gap:10px;min-height:52px;padding:8px}.category-menu-index{color:#a1a99d;font-size:9px;font-variant-numeric:tabular-nums}.category-menu-product strong{max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.category-menu-product .category-menu-price{margin-left:auto;white-space:nowrap;color:#344a3a;font-size:10px}.category-menu-footer{display:flex;justify-content:flex-end;margin-top:12px;padding-top:12px;border-top:1px solid #edede7}.category-menu-footer button{display:flex;align-items:center;gap:10px;border:0;background:transparent;color:#405943;font-size:10px;font-weight:700}.category-menu-footer button span{font-size:15px;transition:transform .2s}.category-menu-footer button:hover span{transform:translateX(4px)}
+        .category-menu-products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 15px}.category-menu-products.is-single{grid-template-columns:minmax(0,1fr)}.category-menu-product{gap:10px;min-height:52px;padding:8px}.category-menu-index{color:#a1a99d;font-size:9px;font-variant-numeric:tabular-nums}.category-menu-product strong{max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.category-menu-product .category-menu-price{margin-left:auto;white-space:nowrap;color:#344a3a;font-size:10px}.category-menu-footer{display:flex;justify-content:flex-end;margin-top:12px;padding-top:12px;border-top:1px solid #edede7}.category-menu-footer button{display:flex;align-items:center;gap:10px;border:0;background:transparent;color:#405943;font-size:10px;font-weight:700}.category-menu-footer button span{font-size:15px;transition:transform .2s}.category-menu-footer button:hover span{transform:translateX(4px)}
         @keyframes dropdown-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
         .hero{margin:30px 0 52px;min-height:390px;background:linear-gradient(112deg,#eef0e9 0%,#f1f1ec 54%,#e9ede6 100%);display:grid;grid-template-columns:1.04fr .96fr;overflow:hidden;position:relative}
         .hero:after{content:'';position:absolute;left:52px;right:52px;bottom:0;height:1px;background:#d9ded5}
@@ -308,7 +437,7 @@ function App() {
         @media(prefers-reduced-motion:reduce){.hero-copy>*,.hero-featured-product,.hero-art:after{animation:none!important}}
         .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:17px}.section-title{margin:0;font:600 25px Manrope,sans-serif;letter-spacing:-.055em;color:#29362d}.section-subtitle{margin:6px 0 0;color:#7a8078;font-size:11px}.sort-select{border:1px solid #e0dfd8;background:#fbfaf7;color:#4f574e;padding:10px 12px;font-size:10px;outline:none}
         .filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 23px}.filter{border:1px solid #e0dfd8;border-radius:99px;background:transparent;color:#626960;padding:8px 14px;font-size:10px}.filter.active{border-color:#344a3a;background:#344a3a;color:#fff}
-        .product-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 17px;padding-bottom:72px}.product-card{min-width:0;background:#fbfaf7;border:1px solid #ebe9e2;transition:transform .2s,box-shadow .2s}.product-card:hover{transform:translateY(-3px);box-shadow:0 13px 28px #2633260d}
+        .product-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 17px;padding-bottom:72px}.product-grid.is-single{grid-template-columns:minmax(0,280px)}.product-card{min-width:0;background:#fbfaf7;border:1px solid #ebe9e2;transition:transform .2s,box-shadow .2s}.product-card:hover{transform:translateY(-3px);box-shadow:0 13px 28px #2633260d}
         .product-visual{height:210px;position:relative;display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,#eeede7,#e6e5de)}.product-visual-link{position:absolute;inset:0;display:grid;place-items:center;color:inherit;text-decoration:none}.product-visual-link:focus-visible{outline:2px solid var(--palette-blue);outline-offset:-3px}.product-photo{width:100%;height:100%;object-fit:contain;padding:7px 16px 23px}.product-gallery-selector{position:absolute;z-index:2;bottom:8px;left:50%;transform:translateX(-50%);display:flex;gap:6px;padding:5px 8px;border-radius:99px;background:#ffffffd9}.product-gallery-dot{width:7px;height:7px;padding:0;border:1px solid #7d8792;border-radius:50%;background:#fff}.product-gallery-dot.is-active{border-color:var(--palette-blue);background:var(--palette-blue)}.product-tag{position:absolute;top:12px;left:12px;z-index:2;color:#566454;font-size:8px;letter-spacing:.12em;font-weight:700}.favorite-button{position:absolute;top:8px;right:9px;z-index:2;border:0;background:#fbfaf7d9;border-radius:50%;width:30px;height:30px;color:#536055;font-size:19px}.favorite-button.is-favorite{color:#ba6659}
         .phone-stage{width:100%;height:100%;display:grid;place-items:center;position:relative;perspective:700px}.phone-shadow{position:absolute;width:85px;height:160px;background:#6770631c;filter:blur(20px);transform:translate(17px,24px) rotate(12deg);border-radius:50%}.phone-device{position:relative;width:91px;height:170px;border-radius:18px;padding:4px;background:linear-gradient(135deg,#d9d4c8,var(--phone-color) 45%,#655f56);transform:rotate(-9deg) rotateY(-12deg);box-shadow:7px 9px 13px #27302638, inset 0 0 0 1px #ffffff90}.phone-frame{position:relative;width:100%;height:100%;border-radius:15px;padding:4px;background:#181b1c;overflow:hidden}.phone-screen{position:relative;height:100%;border-radius:12px;overflow:hidden;background:radial-gradient(ellipse at 68% 32%,#faf6e9 0,#e7bfa2 16%,transparent 34%),radial-gradient(ellipse at 30% 67%,#798b77 0,#415044 33%,transparent 56%),linear-gradient(145deg,#bec9b8,#68796a 50%,#28382d)}
         .screen-shine{position:absolute;inset:0;background:linear-gradient(120deg,#ffffff47,transparent 36%,#ffffff0d 62%,transparent)}.screen-time{position:absolute;left:7px;top:10px;color:#ffffffdc;font:600 8px Manrope,sans-serif}.screen-camera{position:absolute;right:5px;top:5px;width:26px;height:9px;border-radius:9px;background:#111719;display:flex;align-items:center;justify-content:space-around}.screen-camera i{width:3px;height:3px;border-radius:50%;background:#364746}
@@ -364,6 +493,8 @@ function App() {
         button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--palette-blue);outline-offset:3px}
         .signin-action{padding:7px 10px;border:1px solid #cfe0f0;background:#fff;color:var(--palette-blue);transition:background .18s,border-color .18s}.signin-action:hover{background:#e8f1fb;border-color:var(--palette-blue)}.signin-action .action-label{display:inline}.signin-icon{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
         .cart-icon{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+        .cart-total .slide-pay-wrap{display:block;width:100%;margin-top:16px}.cart-total .slide-pay{width:100%}.cart-total .slide-pay-caption{font-size:10px;font-weight:400}
+        .slide-pay-wrap{margin-top:16px}.slide-pay{--slide-handle-x:0;position:relative;height:56px;padding:4px;border-radius:28px;background:#282c32;display:flex;align-items:center;overflow:hidden;touch-action:pan-y;user-select:none;transition:background .2s}.slide-pay-label{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:600;pointer-events:none;transition:opacity .15s}.slide-pay-handle{position:relative;z-index:1;flex:0 0 48px;width:48px;height:48px;border:0;border-radius:50%;background:#fff;color:#387fc8;display:grid;place-items:center;box-shadow:0 2px 8px #0003;cursor:grab;touch-action:none;transition:transform .18s cubic-bezier(.2,.7,.25,1),background .18s,color .18s}.slide-pay-handle:active{cursor:grabbing}.slide-pay-handle span{font-size:30px;line-height:1;transform:translateY(-2px)}.slide-pay.is-unavailable{background:#a33c46;animation:slide-pay-shake .35s ease-in-out}.slide-pay.is-unavailable .slide-pay-handle{background:#fff;color:#a33c46}.slide-pay-caption{display:flex;justify-content:space-between;margin-top:9px;color:#777985;font-size:10px}.slide-pay-caption strong{color:var(--palette-charcoal);font-size:11px}.slide-pay-announcement{display:block;min-height:0;margin-top:4px;color:#a33c46;font-size:9px;line-height:1.4}.slide-pay-announcement:empty{display:none}@keyframes slide-pay-shake{25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}@media(prefers-reduced-motion:reduce){.slide-pay,.slide-pay-handle,.slide-pay-label{transition:none!important}.slide-pay.is-unavailable{animation:none!important}}
       `}</style>
       <div className="app" onClick={(event) => {
         if (event.target instanceof Element && !event.target.closest(".category-navigation")) {
@@ -435,7 +566,7 @@ function App() {
                   })}
                 </div>
               ) : (
-                <div className="category-menu-products">
+                <div className={`category-menu-products${products.filter((product) => product.category === openCategoryMenu).length === 1 ? " is-single" : ""}`}>
                   {products.filter((product) => product.category === openCategoryMenu).slice(0, 6).map((product, index) => (
                     <a key={product.id} className="category-menu-product" href={productUrl(product.id)}>
                       <span className="category-menu-index">{String(index + 1).padStart(2, "0")}</span>
@@ -470,7 +601,7 @@ function App() {
             </section>
             <main id="electronics">
               <div className="section-head"><div><h2 className="section-title">{showFavorites ? "Your favorites" : "Find your next favorite"}</h2><p className="section-subtitle">{shownProducts.length} electronics picks across {categories.length - 1} categories · Prices in Indian rupees</p></div><select className="sort-select" aria-label="Sort electronics" value={sort} onChange={(event) => setSort(event.target.value)}><option value="featured">Sort: Featured</option><option value="price-low">Price: Low to high</option><option value="price-high">Price: High to low</option><option value="rating">Top rated</option></select></div>
-              <div className="product-grid">
+              <div className={`product-grid${shownProducts.length === 1 ? " is-single" : ""}`}>
                 {shownProducts.length
                   ? shownProducts.map((product) => <ProductCard key={product.id} product={product} favorite={favorites.includes(product.id)} onFavorite={toggleFavorite} onAdd={addToCart} />)
                   : <div className="empty-state"><h3>{showFavorites && !favorites.length ? "No favorites just yet" : "No electronics found"}</h3><p>{showFavorites && !favorites.length ? "Tap the heart on an item to save it here." : "Try another search or choose a different category."}</p>{showFavorites && <button className="hero-cta" onClick={() => setShowFavorites(false)}>Browse all electronics</button>}</div>}
@@ -484,7 +615,7 @@ function App() {
       {cartOpen && <div className="overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) setCartOpen(false); }}><aside className="cart-panel" aria-label="Shopping cart">
         <div className="cart-head"><h2>Your cart <span>({cartCount})</span></h2><button className="close-button" onClick={() => setCartOpen(false)} aria-label="Close cart">×</button></div>
         {cart.length
-          ? <><div className="cart-items">{cart.map((item) => <div className="cart-item" key={item.id}><ProductIllustration product={item} /><div><h3>{item.name}</h3><p>{formatPrice(item.price)}</p><div className="quantity"><button onClick={() => changeQuantity(item.id, -1)} aria-label={`Remove one ${item.name}`}>−</button><span>{item.quantity}</span><button onClick={() => changeQuantity(item.id, 1)} aria-label={`Add one ${item.name}`}>+</button></div></div><span className="cart-item-total">{formatPrice(item.price * item.quantity)}</span></div>)}</div><div className="cart-total"><div><span>Subtotal</span><span>{formatPrice(cartTotal)}</span></div><p>Shipping and taxes calculated at checkout.</p><button className="checkout" onClick={() => { setToast("Checkout is coming soon"); window.setTimeout(() => setToast(""), 2200); }}>Continue to checkout</button></div></>
+          ? <><div className="cart-items">{cart.map((item) => <div className="cart-item" key={item.id}><ProductIllustration product={item} /><div><h3>{item.name}</h3><p>{formatPrice(item.price)}</p><div className="quantity"><button onClick={() => changeQuantity(item.id, -1)} aria-label={`Remove one ${item.name}`}>−</button><span>{item.quantity}</span><button onClick={() => changeQuantity(item.id, 1)} aria-label={`Add one ${item.name}`}>+</button></div></div><span className="cart-item-total">{formatPrice(item.price * item.quantity)}</span></div>)}</div><div className="cart-total"><div><span>Subtotal</span><span>{formatPrice(cartTotal)}</span></div><p>Shipping and taxes calculated at checkout.</p><SlideToPay amount={cartTotal} onConfirm={() => { setToast("Online payment is not connected yet. No charge was made."); window.setTimeout(() => setToast(""), 3000); }} /></div></>
           : <p className="empty-cart">Your cart is waiting for something smart.</p>}
       </aside></div>}
       {toast && <div className="toast" role="status">{toast}</div>}
