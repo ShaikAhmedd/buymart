@@ -117,6 +117,29 @@ function ProductCard({ product, favorite, onFavorite, onAdd, index = 0 }) {
   const discount = Math.round((1 - product.price / product.oldPrice) * 100);
   const images = product.images ?? [];
   const activeImageIndex = isPreviewing ? previewImage : selectedImage;
+  const cardRef = useRef(null);
+  const [inView, setInView] = useState(false);
+
+  // Touch screens have no hover, so play the card animation when it scrolls into view instead.
+  useEffect(() => {
+    const card = cardRef.current;
+    if (!card || !("IntersectionObserver" in window)) return undefined;
+    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) return undefined;
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.6 });
+    observer.observe(card);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || images.length < 2) return;
+    if (inView) {
+      setPreviewImage(selectedImage);
+      setIsPreviewing(true);
+    } else {
+      setIsPreviewing(false);
+    }
+  }, [inView]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!isPreviewing || images.length < 2) return undefined;
@@ -135,7 +158,7 @@ function ProductCard({ product, favorite, onFavorite, onAdd, index = 0 }) {
   }
 
   return (
-    <article className="product-card" id={`product-${product.id}`} style={{ "--product-accent": product.color, "--card-bright": CARD_BRIGHT_COLORS[(product.id - 1) % CARD_BRIGHT_COLORS.length], "--card-delay": `${(index % 12) * 60}ms` }}>
+    <article ref={cardRef} className={`product-card${inView ? " is-in-view" : ""}`} id={`product-${product.id}`} style={{ "--product-accent": product.color, "--card-bright": CARD_BRIGHT_COLORS[(product.id - 1) % CARD_BRIGHT_COLORS.length], "--card-delay": `${(index % 12) * 60}ms` }}>
       <div
         className="product-visual"
         onMouseEnter={startPreview}
@@ -526,6 +549,19 @@ function App() {
     }
   }
 
+  function toggleFavoritesView() {
+    const next = !showFavorites;
+    setShowFavorites(next);
+    if (next) {
+      setQuery("");
+      setSelectedCategory("All electronics");
+    }
+    setOpenCategoryMenu(null);
+    window.requestAnimationFrame(() => {
+      document.getElementById("electronics")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
+
   function toggleFavorite(id) {
     setFavorites((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
   }
@@ -570,7 +606,7 @@ function App() {
         .logo{display:flex;align-items:center;width:160px;height:40px}.logo-image{display:block;width:100%;height:100%;object-fit:contain}
         .search{height:42px;border:1px solid #deded6;border-radius:4px;display:flex;align-items:center;gap:10px;padding:0 13px;background:#fbfaf7;color:#788076}.search svg{width:16px;fill:none;stroke:currentColor;stroke-width:1.8}.search input{width:100%;border:0;outline:0;background:transparent;font-size:11px;color:#30372f}
         .header-actions{display:flex;justify-content:flex-end;align-items:center;gap:20px}.action{position:relative;border:0;background:none;color:#343a33;font-size:11px;display:flex;align-items:center;gap:7px;padding:7px 0}.action-icon{font-size:19px;line-height:1}.count{position:absolute;top:-2px;left:13px;width:15px;height:15px;border-radius:50%;background:#405b47;color:white;font-size:9px;display:grid;place-items:center}
-        .category-navigation{position:relative;z-index:5;border-bottom:1px solid #e8e6df;background:#f5f4f0}.category-tabs{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:0;overflow-x:auto;scrollbar-width:none}.category-tabs::-webkit-scrollbar{display:none}.category-tab{display:flex;align-items:center;justify-content:center;min-width:0;border:0;background:transparent;color:#727a70;padding:13px 5px;font-size:10px;white-space:nowrap;text-align:center;transition:background .18s,color .18s}.mobile-category-chevron{display:none;margin-left:auto;font-size:13px;transition:transform .18s}.category-tab.is-open .mobile-category-chevron{transform:rotate(180deg)}.category-tab.is-open,.category-tab.is-current{background:#e9ede6;color:#304536}
+        .category-navigation{position:relative;z-index:5;border-bottom:1px solid #e8e6df;background:#f5f4f0}.category-tabs{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:0;overflow-x:auto;scrollbar-width:none}.category-tabs::-webkit-scrollbar{display:none}.category-tab{display:flex;align-items:center;justify-content:center;min-width:0;border:0;background:transparent;color:#727a70;padding:13px 5px;font-size:10px;white-space:nowrap;text-align:center;transition:background .18s,color .18s}.category-tab.is-open,.category-tab.is-current{background:#e9ede6;color:#304536}
         .category-menu-panel{position:absolute;top:calc(100% + 9px);left:0;right:0;width:min(760px,100%);margin:auto;padding:21px 23px 17px;border:1px solid #e3e4dc;background:#fbfaf7;box-shadow:0 22px 55px #20281f20;z-index:20;animation:dropdown-in .2s cubic-bezier(.2,.7,.25,1) both}.category-menu-bridge{position:absolute;left:0;right:0;top:-10px;height:10px}.category-menu-nub{position:absolute;top:-6px;left:50%;width:11px;height:11px;transform:translateX(-50%) rotate(45deg);border-top:1px solid #e3e4dc;border-left:1px solid #e3e4dc;background:#fbfaf7}.category-menu-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:15px;padding-bottom:13px;border-bottom:1px solid #edede7}.category-menu-heading span{font-size:8px;letter-spacing:.16em;color:#818a7d}.category-menu-heading h3{margin:5px 0 0;color:#2d3d31;font:600 19px Manrope,sans-serif;letter-spacing:-.04em}.category-menu-heading small{font-size:9px;color:#879083}
         .category-menu-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.category-menu-category,.category-menu-product{display:flex;align-items:center;text-align:left;border:0;background:transparent;color:#39473b;text-decoration:none;transition:background .18s}.category-menu-category{gap:10px;min-height:54px;padding:9px}.category-menu-category:hover,.category-menu-product:hover{background:#f0f1eb}.category-menu-symbol{width:31px;height:31px;display:grid;place-items:center;background:#e9ede6;color:#526b52;font-size:17px}.category-menu-category span:nth-child(2),.category-menu-product span:nth-child(2){display:grid;gap:4px}.category-menu-category strong,.category-menu-product strong{font-size:10px;font-weight:600}.category-menu-category small,.category-menu-product small{font-size:8px;color:#858d82}
         .category-menu-products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 15px}.category-menu-products.is-single{grid-template-columns:minmax(0,1fr)}.category-menu-product{gap:10px;min-height:52px;padding:8px}.category-menu-index{color:#a1a99d;font-size:9px;font-variant-numeric:tabular-nums}.category-menu-product strong{max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.category-menu-product .category-menu-price{margin-left:auto;white-space:nowrap;color:#344a3a;font-size:10px}.category-menu-footer{display:flex;justify-content:flex-end;margin-top:12px;padding-top:12px;border-top:1px solid #edede7}.category-menu-footer button{display:flex;align-items:center;gap:10px;border:0;background:transparent;color:#405943;font-size:10px;font-weight:700}.category-menu-footer button span{font-size:15px;transition:transform .2s}.category-menu-footer button:hover span{transform:translateX(4px)}
@@ -619,7 +655,7 @@ function App() {
         @media(max-width:1000px){.app{padding:0 4%}.product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.hero-copy{padding-left:34px}.header{grid-template-columns:1fr minmax(190px,360px) 1fr;gap:15px}}
         @media(max-width:850px) and (min-width:701px){.header{grid-template-columns:auto minmax(0,1fr) auto;gap:14px}.header-actions{gap:12px}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}.hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:350px}.hero-copy{padding:42px 12px 42px 26px}.hero h1{font-size:clamp(36px,5vw,48px)}.hero-art{min-height:350px}.hero-featured-product{height:330px}.product-detail-layout{gap:26px}.product-detail-image-stage{height:400px}.product-detail-copy h1{font-size:clamp(26px,3.8vw,36px)}}
         @media(max-width:700px){.app{padding:0 18px}.top-strip{font-size:8px}.header{height:auto;min-height:105px;grid-template-columns:1fr auto;gap:10px;padding:14px 0}.logo{width:140px;height:35px}.search{grid-column:1/-1;grid-row:2;height:38px}.header-actions{gap:15px}.action-label{display:none}.hero{grid-template-columns:1fr;margin:18px 0 33px;min-height:0}.hero:after{left:24px;right:24px}.hero-copy{padding:34px 26px 0}.hero h1{max-width:390px;font-size:clamp(38px,11vw,49px)}.hero p{font-size:11px}.hero-art{min-height:245px}.hero-art:before{width:228px;height:228px;right:calc(50% - 114px);top:8px}.hero-art:after{width:166px;height:166px;right:calc(50% - 83px);top:39px}.hero-featured-product{width:min(100%,360px);height:245px}.section-title{font-size:22px}.section-head{align-items:flex-start}.sort-select{max-width:135px;padding:8px 7px;font-size:9px}.filters{gap:6px;margin-bottom:16px}.filter{padding:7px 11px;font-size:9px}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-bottom:48px}.product-visual{height:170px}.product-copy{padding:11px 9px}.product-copy h3{font-size:11px}.price-row{flex-wrap:wrap;gap:3px}.price-row strong{font-size:12px}.price-row del{font-size:8px}.card-bottom{align-items:flex-end;gap:4px;font-size:8px}.add-button{padding:7px;font-size:8px}.phone-device{transform:scale(.88) rotate(-9deg) rotateY(-12deg)}.footer{gap:12px;align-items:center}.footer span:last-child{text-align:right}}
-        @media(max-width:700px){.category-tabs{justify-content:flex-start;flex-wrap:nowrap;overflow-x:visible}.category-tab:not(:first-child){display:none}.category-tab:first-child{width:100%;justify-content:space-between;padding:12px}.mobile-category-chevron{display:inline-block}.category-menu-panel{max-height:calc(100vh - 180px);overflow-y:auto;padding:17px 15px 13px}.category-menu-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.category-menu-products{grid-template-columns:1fr;gap:2px}.category-menu-product strong{max-width:180px}.category-menu-heading h3{font-size:17px}}
+        @media(max-width:700px){.category-tabs{justify-content:flex-start;flex-wrap:nowrap;overflow-x:visible}.category-tab:not(:first-child){display:none}.category-tab:first-child{width:100%;justify-content:space-between;padding:12px}.category-menu-panel{max-height:calc(100vh - 180px);overflow-y:auto;padding:17px 15px 13px}.category-menu-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.category-menu-products{grid-template-columns:1fr;gap:2px}.category-menu-product strong{max-width:180px}.category-menu-heading h3{font-size:17px}}
         @media(max-width:700px){.product-detail-page{padding:18px 0 48px}.product-detail-layout{grid-template-columns:1fr;gap:22px}.product-detail-image-stage{height:min(78vw,380px)}.product-detail-copy{padding:0}.product-detail-copy h1{font-size:30px}.product-detail-specs div{grid-template-columns:110px 1fr}.product-detail-add{max-width:none}}
         @media(max-width:370px){.app{padding:0 12px}.product-visual{height:150px}.product-tag{font-size:7px}.card-bottom{flex-direction:column;align-items:flex-start}.add-button{align-self:stretch;justify-content:center}.hero h1{font-size:33px}.category-menu-category{gap:7px;padding:7px 5px}.category-menu-category strong{font-size:9px}}
         @media(prefers-reduced-motion:reduce){.category-menu-panel,.category-menu-footer button span{animation:none!important;transition:none!important}}
@@ -651,6 +687,8 @@ function App() {
         .product-visual{background:radial-gradient(circle at 75% 20%,color-mix(in srgb,var(--card-bright) 38%,#fff),transparent 60%),linear-gradient(145deg,color-mix(in srgb,var(--card-bright) 22%,#fff),color-mix(in srgb,var(--card-bright) 8%,#fff))}.product-visual:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(110deg,transparent 35%,#ffffff8c 50%,transparent 65%);transform:translateX(-120%)}.product-card:hover .product-visual:after{animation:card-shine .9s ease}
         .product-tag{padding:4px 7px;border-radius:999px;background:var(--card-bright);color:#fff;text-shadow:0 1px 2px #0004;box-shadow:0 3px 10px color-mix(in srgb,var(--card-bright) 45%,transparent)}.product-card:hover .product-tag{animation:tag-pop .45s cubic-bezier(.3,1.6,.5,1)}.product-card .discount{color:color-mix(in srgb,var(--card-bright) 70%,#000);font-weight:700}.product-card .add-button{transition:background .2s,transform .2s}.product-card:hover .add-button{background:color-mix(in srgb,var(--card-bright) 75%,#000)}.product-card .add-button:active{transform:scale(.95)}
         @keyframes card-rise{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:none}}@keyframes card-shine{to{transform:translateX(120%)}}@keyframes tag-pop{40%{transform:scale(1.15)}to{transform:scale(1)}}
+        @media(hover:none){.product-card.is-in-view .product-visual:after{animation:card-shine 1s ease .15s}.product-card.is-in-view .product-tag{animation:tag-pop .5s cubic-bezier(.3,1.6,.5,1) .1s}.product-card.is-in-view{border-color:var(--card-bright);box-shadow:0 10px 24px color-mix(in srgb,var(--card-bright) 24%,transparent)}.product-card:active{transform:scale(.98)}}
+        @media(prefers-reduced-motion:reduce){.product-card.is-in-view .product-visual:after,.product-card.is-in-view .product-tag{animation:none!important}.product-card:active{transform:none}}
         @media(prefers-reduced-motion:reduce){.product-card,.product-card:hover .product-visual:after,.product-card:hover .product-tag{animation:none!important}.product-card:hover,.product-card:focus-within{transform:none}}
         .search{position:relative;z-index:6}.search-suggestions{position:absolute;top:calc(100% + 9px);left:0;right:0;z-index:30;display:grid;gap:2px;max-height:min(420px,70vh);overflow-y:auto;padding:7px;border:1px solid #dce5ef;background:#fff;box-shadow:0 16px 36px #39394320}.search-suggestion{width:100%;min-width:0;display:flex;align-items:center;gap:10px;padding:8px;border:0;background:transparent;color:var(--palette-charcoal);text-align:left;transition:background .15s}.search-suggestion:hover,.search-suggestion.is-active{background:#f0f6fc}.search-suggestion img{flex:0 0 42px;width:42px;height:42px;object-fit:contain;background:#f3f6fa}.search-suggestion-info{min-width:0;flex:1;display:grid;gap:4px}.search-suggestion-info strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;font-weight:600}.search-suggestion-info small{color:#777985;font-size:8px}.search-suggestion-price{flex:0 0 auto;color:var(--palette-blue);font-size:10px;white-space:nowrap}.search-suggestions-empty{padding:14px;color:#777985;font-size:10px}.search-suggestions-summary{padding:4px 8px 6px;color:#777985;font-size:9px}.search-suggestion-group{display:grid;gap:2px}.search-suggestion-group+.search-suggestion-group{margin-top:4px;padding-top:6px;border-top:1px solid #eef2f6}.search-suggestion-group-label{display:flex;align-items:baseline;justify-content:space-between;padding:4px 8px;color:var(--palette-charcoal);font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}.search-suggestion-group-label small{color:#9a9ca6;font-weight:500;letter-spacing:0;text-transform:none}.search-suggestion-all{justify-content:space-between;color:var(--palette-blue);font-size:10px;font-weight:600}
         .cart-total .slide-pay-wrap{display:block;width:100%;margin-top:16px}.cart-total .slide-pay{width:100%}.cart-total .slide-pay-caption{font-size:10px;font-weight:400}
@@ -751,7 +789,7 @@ function App() {
             )}
           </div>
           <div className="header-actions">
-            <button className="action" onClick={() => setShowFavorites((current) => !current)} aria-label={showFavorites ? "Show all electronics" : "Show favorites"} aria-pressed={showFavorites}><span className="action-icon">{showFavorites ? "♥" : "♡"}</span><span className="action-label">{showFavorites ? "All electronics" : "Favorites"}</span>{favorites.length > 0 && <span className="count">{favorites.length}</span>}</button>
+            <button className="action" onClick={toggleFavoritesView} aria-label={showFavorites ? "Show all electronics" : "Show favorites"} aria-pressed={showFavorites}><span className="action-icon">{showFavorites ? "♥" : "♡"}</span><span className="action-label">{showFavorites ? "All electronics" : "Favorites"}</span>{favorites.length > 0 && <span className="count">{favorites.length}</span>}</button>
             <button className="action signin-action" type="button" aria-label="Sign in" onClick={() => { setToast("Sign-in isn't connected yet"); window.setTimeout(() => setToast(""), 2200); }}>
               <svg className="signin-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5" /><path d="M5 20c.7-3.5 3.2-5.3 7-5.3s6.3 1.8 7 5.3" /></svg>
               <span className="action-label">Sign in</span>
@@ -781,7 +819,6 @@ function App() {
                 onClick={() => setOpenCategoryMenu((current) => current === category ? null : category)}
               >
                 {category}
-                {category === "All electronics" && <span className="mobile-category-chevron" aria-hidden="true">⌄</span>}
               </button>
             ))}
           </div>
