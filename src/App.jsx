@@ -13,7 +13,7 @@ const products = [
     { src: "/images/galaxy-s25-ultra/galaxy-s25-ultra-04-camera-detail.jpg", alt: "Galaxy S25 Ultra rear camera detail", label: "Camera" },
     { src: "/images/galaxy-s25-ultra/galaxy-s25-ultra-05-s-pen-detail.jpg", alt: "Galaxy S25 Ultra S Pen detail", label: "S Pen" },
   ] },
-  { id: 2, name: "iPhone 15 Pro", brand: "Apple", category: "Phones", kind: "phone", price: 119900, oldPrice: 134900, rating: "4.8", reviews: 196, color: "#8e918c", tone: "silver", tag: "PRICE DROP", specs: "8 GB · 256 GB", deal: "Save ₹15,000", images: [{ src: "/images/phones/iphone-15-pro.jpg", alt: "iPhone 15 Pro front and rear", label: "Product" }] },
+  { id: 2, name: "iPhone 15 Pro", brand: "Apple", category: "Phones", kind: "phone", price: 119900, oldPrice: 134900, rating: "4.8", reviews: 196, color: "#8e918c", tone: "silver", tag: "PRICE DROP", specs: "8 GB · 256 GB", deal: "Save ₹15,000", gallerySurface: "dark", images: [{ src: "/images/phones/iphone-15-pro.jpg", alt: "iPhone 15 Pro front and rear", label: "Product" }] },
   { id: 3, name: "Pixel 8 Pro", brand: "Google", category: "Phones", kind: "phone", price: 89999, oldPrice: 106999, rating: "4.7", reviews: 142, color: "#b6c1ae", tone: "sage", tag: "TOP CAMERA", specs: "12 GB · 128 GB", deal: "Save ₹17,000", images: [{ src: "/images/phones/pixel-8-pro.jpg", alt: "Pixel 8 Pro front and rear", label: "Product" }] },
   { id: 4, name: "OnePlus 12", brand: "OnePlus", category: "Phones", kind: "phone", price: 64999, oldPrice: 69999, rating: "4.8", reviews: 218, color: "#5c695c", tone: "forest", tag: "FAST CHARGE", specs: "12 GB · 256 GB", deal: "Save ₹5,000", images: [{ src: "/images/phones/oneplus-12.png", alt: "OnePlus 12 front and rear", label: "Product" }] },
   { id: 5, name: "Nothing Phone (2)", brand: "Nothing", category: "Phones", kind: "phone", price: 44999, oldPrice: 49999, rating: "4.6", reviews: 105, color: "#c7c7c2", tone: "pearl", tag: "TRENDING", specs: "12 GB · 256 GB", deal: "Save ₹5,000", images: [{ src: "/images/phones/nothing-phone-2.jpeg", alt: "Nothing Phone (2) front and rear", label: "Product" }] },
@@ -21,17 +21,17 @@ const products = [
   { id: 7, name: "Galaxy A55 5G", brand: "Samsung", category: "Phones", kind: "phone", price: 39999, oldPrice: 42999, rating: "4.5", reviews: 311, color: "#71828b", tone: "blue", tag: "GREAT VALUE", specs: "8 GB · 256 GB", deal: "Save ₹3,000", images: [{ src: "/images/phones/galaxy-a55-5g.jpg", alt: "Galaxy A55 5G front and rear", label: "Product" }] },
   { id: 8, name: "iPhone 14", brand: "Apple", category: "Phones", kind: "phone", price: 59900, oldPrice: 69900, rating: "4.7", reviews: 402, color: "#bd8f88", tone: "rose", tag: "FAN FAVORITE", specs: "6 GB · 128 GB", deal: "Save ₹10,000", images: [{ src: "/images/phones/iphone-14.jpeg", alt: "iPhone 14 front and rear", label: "Product" }] },
   { id: 9, name: "MacBook Air 13-inch M3", brand: "Apple", category: "Laptops", kind: "laptop", price: 114900, oldPrice: 124900, rating: "4.9", reviews: 176, color: "#abb0ae", tag: "LIGHT & POWERFUL", specs: "M3 · 8 GB · 256 GB SSD", deal: "Save ₹10,000", images: [{ src: "/images/macbook-air-m3.jpg", alt: "MacBook Air 13-inch M3 with teal display artwork", label: "Product" }] },
-  { id: 10, name: "ROG Zephyrus G14", brand: "ASUS", category: "Laptops", kind: "laptop", price: 164990, oldPrice: 179990, rating: "4.8", reviews: 93, color: "#66716b", tag: "GAMING PICK", specs: "Ryzen 9 · RTX 4060", deal: "Save ₹15,000", images: [{ src: "/images/products/rog-zephyrus-g14.png", alt: "ASUS ROG Zephyrus G14 laptop", label: "Product" }] },
+  { id: 10, name: "ROG Zephyrus G14", brand: "ASUS", category: "Laptops", kind: "laptop", price: 164990, oldPrice: 179990, rating: "4.8", reviews: 93, color: "#66716b", tag: "GAMING PICK", specs: "Ryzen 9 · RTX 4060", deal: "Save ₹15,000", gallerySurface: "light", images: [{ src: "/images/products/rog-zephyrus-g14.png", alt: "ASUS ROG Zephyrus G14 laptop", label: "Product" }] },
   { id: 11, name: "AirPods Pro (2nd Gen)", brand: "Apple", category: "Audio", kind: "earbuds", price: 24900, oldPrice: 26900, rating: "4.8", reviews: 301, color: "#f0eee7", tag: "NOISE CANCELLING", specs: "Active noise cancellation", deal: "Save ₹2,000", images: [{ src: "/images/products/airpods-pro-2.jpeg", alt: "Apple AirPods Pro (2nd Gen) earbuds", label: "Product" }] },
-  { id: 12, name: "WH-1000XM5 Headphones", brand: "Sony", category: "Audio", kind: "headphones", price: 29990, oldPrice: 34990, rating: "4.8", reviews: 227, color: "#333633", tag: "TOP RATED AUDIO", specs: "Wireless · 30-hour battery", deal: "Save ₹5,000", images: [{ src: "/images/products/sony-wh-1000xm5-headphones.jpg", alt: "Sony WH-1000XM5 headphones", label: "Product" }] },
+  { id: 12, name: "WH-1000XM5 Headphones", brand: "Sony", category: "Audio", kind: "headphones", price: 29990, oldPrice: 34990, rating: "4.8", reviews: 227, color: "#333633", tag: "TOP RATED AUDIO", specs: "Wireless · 30-hour battery", deal: "Save ₹5,000", gallerySurface: "light", images: [{ src: "/images/products/sony-wh-1000xm5-headphones.jpg", alt: "Sony WH-1000XM5 headphones", label: "Product" }] },
   { id: 13, name: "OnePlus Buds Pro 2", brand: "OnePlus", category: "Audio", kind: "earbuds", price: 11999, oldPrice: 13999, rating: "4.6", reviews: 118, color: "#788878", tag: "IMMERSIVE SOUND", specs: "Spatial audio · ANC", deal: "Save ₹2,000", images: [{ src: "/images/products/oneplus-buds-pro-2.jpg", alt: "OnePlus Buds Pro 2 earbuds and charging case", label: "Product" }] },
   { id: 14, name: "iPad Air 11-inch", brand: "Apple", category: "Tablets", kind: "tablet", price: 59900, oldPrice: 64900, rating: "4.8", reviews: 149, color: "#819087", tag: "CREATIVE FAVORITE", specs: "M2 · 128 GB · Wi-Fi", deal: "Save ₹5,000", images: [{ src: "/images/products/ipad-air-11-inch.jpg", alt: "Apple iPad Air 11-inch front and back", label: "Product" }] },
   { id: 15, name: "Galaxy Tab S9 FE", brand: "Samsung", category: "Tablets", kind: "tablet", price: 36999, oldPrice: 42999, rating: "4.6", reviews: 132, color: "#8a9897", tag: "S PEN INCLUDED", specs: "10.9-inch · 128 GB", deal: "Save ₹6,000", images: [{ src: "/images/products/galaxy-tab-s9-fe.jpeg", alt: "Samsung Galaxy Tab S9 FE with S Pen", label: "Product" }] },
-  { id: 16, name: "Apple Watch Series 9", brand: "Apple", category: "Wearables", kind: "watch", price: 41900, oldPrice: 44900, rating: "4.7", reviews: 163, color: "#9a7771", tag: "YOUR DAILY PLUS-ONE", specs: "45 mm · GPS · Always-On", deal: "Save ₹3,000", images: [{ src: "/images/products/apple-watch-series-9.jpg", alt: "Apple Watch Series 9", label: "Product" }] },
+  { id: 16, name: "Apple Watch Series 9", brand: "Apple", category: "Wearables", kind: "watch", price: 41900, oldPrice: 44900, rating: "4.7", reviews: 163, color: "#9a7771", tag: "YOUR DAILY PLUS-ONE", specs: "45 mm · GPS · Always-On", deal: "Save ₹3,000", gallerySurface: "light", images: [{ src: "/images/products/apple-watch-series-9.jpg", alt: "Apple Watch Series 9", label: "Product" }] },
   { id: 17, name: "Galaxy Watch6 Classic", brand: "Samsung", category: "Wearables", kind: "watch", price: 36999, oldPrice: 41999, rating: "4.6", reviews: 97, color: "#646965", tag: "SMART & TIMELESS", specs: "47 mm · Bluetooth", deal: "Save ₹5,000", images: [{ src: "/images/products/galaxy-watch6-classic.png", alt: "Samsung Galaxy Watch6 Classic", label: "Product" }] },
   { id: 18, name: "PlayStation 5 Slim", brand: "Sony", category: "Gaming", kind: "console", price: 49990, oldPrice: 54990, rating: "4.9", reviews: 356, color: "#f4f3ef", tag: "GAMING FAVORITE", specs: "1 TB · Disc edition", deal: "Save ₹5,000", images: [{ src: "/images/products/playstation-5-slim.jpeg", alt: "PlayStation 5 Slim console and controller", label: "Product" }] },
   { id: 19, name: "Alpha ZV-E10 Mirrorless", brand: "Sony", category: "Cameras", kind: "camera", price: 64990, oldPrice: 69990, rating: "4.7", reviews: 84, color: "#333633", tag: "CREATOR PICK", specs: "24.2 MP · 4K video", deal: "Save ₹5,000", images: [{ src: "/images/products/sony-alpha-zv-e10.jpg", alt: "Sony Alpha ZV-E10 mirrorless camera", label: "Product" }] },
-  { id: 20, name: "JBL Flip 6 Speaker", brand: "JBL", category: "Speakers", kind: "speaker", price: 9999, oldPrice: 11999, rating: "4.6", reviews: 207, color: "#758b71", tag: "TAKE THE SOUND", specs: "Portable · Waterproof", deal: "Save ₹2,000", images: [{ src: "/images/products/jbl-flip-6.jpeg", alt: "JBL Flip 6 portable speaker", label: "Product" }] },
+  { id: 20, name: "JBL Flip 6 Speaker", brand: "JBL", category: "Speakers", kind: "speaker", price: 9999, oldPrice: 11999, rating: "4.6", reviews: 207, color: "#758b71", tag: "TAKE THE SOUND", specs: "Portable · Waterproof", deal: "Save ₹2,000", gallerySurface: "light", images: [{ src: "/images/products/jbl-flip-6.jpeg", alt: "JBL Flip 6 portable speaker", label: "Product" }] },
   { id: 21, name: "55-inch QLED 4K Smart TV", brand: "Samsung", category: "TVs & Monitors", kind: "display", price: 69990, oldPrice: 84990, rating: "4.8", reviews: 114, color: "#252928", tag: "MOVIE NIGHT READY", specs: "4K UHD · Smart TV", deal: "Save ₹15,000", images: [{ src: "/images/products/samsung-55-inch-qled-tv.jpeg", alt: "Samsung 55-inch QLED 4K Smart TV", label: "Product" }] },
   { id: 22, name: "UltraGear 27-inch Gaming Monitor", brand: "LG", category: "TVs & Monitors", kind: "display", price: 24990, oldPrice: 29990, rating: "4.7", reviews: 76, color: "#373b3a", tag: "SMOOTH GAMEPLAY", specs: "QHD · 165 Hz · 1 ms", deal: "Save ₹5,000", images: [{ src: "/images/products/ultragear-27-inch-monitor.jpg", alt: "LG UltraGear 27-inch gaming monitor", label: "Product" }] },
 ].map((product) => {
@@ -108,16 +108,48 @@ function ProductIllustration({ product, large = false }) {
   );
 }
 
-function ProductCard({ product, favorite, onFavorite, onAdd }) {
+const CARD_BRIGHT_COLORS = ["#ff5a5f", "#ff9f1c", "#2ec4b6", "#3a86ff", "#8338ec", "#ff006e", "#06d6a0", "#ffbe0b"];
+
+function ProductCard({ product, favorite, onFavorite, onAdd, index = 0 }) {
   const [selectedImage, setSelectedImage] = useState(0);
+  const [previewImage, setPreviewImage] = useState(0);
+  const [isPreviewing, setIsPreviewing] = useState(false);
   const discount = Math.round((1 - product.price / product.oldPrice) * 100);
+  const images = product.images ?? [];
+  const activeImageIndex = isPreviewing ? previewImage : selectedImage;
+
+  useEffect(() => {
+    if (!isPreviewing || images.length < 2) return undefined;
+    const timer = window.setInterval(() => {
+      setPreviewImage((index) => (index + 1) % images.length);
+    }, 850);
+    return () => window.clearInterval(timer);
+  }, [images.length, isPreviewing]);
+
+  function startPreview() {
+    const supportsHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!supportsHover || prefersReducedMotion || images.length < 2) return;
+    setPreviewImage(selectedImage);
+    setIsPreviewing(true);
+  }
+
   return (
-    <article className="product-card" id={`product-${product.id}`}>
-      <div className="product-visual">
+    <article className="product-card" id={`product-${product.id}`} style={{ "--product-accent": product.color, "--card-bright": CARD_BRIGHT_COLORS[(product.id - 1) % CARD_BRIGHT_COLORS.length], "--card-delay": `${(index % 12) * 60}ms` }}>
+      <div
+        className="product-visual"
+        onMouseEnter={startPreview}
+        onMouseLeave={() => setIsPreviewing(false)}
+      >
         <a className="product-visual-link" href={productUrl(product.id)} aria-label={`View ${product.name} details`}>
           <span className="product-tag">{product.tag}</span>
-          {product.images?.length ? (
-            <img className="product-photo" src={assetUrl(product.images[selectedImage].src)} alt={product.images[selectedImage].alt} />
+          {images.length ? (
+            <img
+              key={images[activeImageIndex].src}
+              className={`product-photo${isPreviewing ? " is-previewing" : ""}`}
+              src={assetUrl(images[activeImageIndex].src)}
+              alt={images[activeImageIndex].alt}
+            />
           ) : <ProductIllustration product={product} />}
         </a>
         <button className={`favorite-button${favorite ? " is-favorite" : ""}`} onClick={() => onFavorite(product.id)} aria-label={`${favorite ? "Remove" : "Add"} ${product.name} ${favorite ? "from" : "to"} favorites`}>
@@ -125,12 +157,15 @@ function ProductCard({ product, favorite, onFavorite, onAdd }) {
         </button>
         {product.images?.length > 1 && (
           <div className="product-gallery-selector" role="group" aria-label={`${product.name} images`}>
-            {product.images.map((image, index) => (
+            {images.map((image, index) => (
               <button
                 key={image.src}
                 type="button"
-                className={`product-gallery-dot${selectedImage === index ? " is-active" : ""}`}
-                onClick={() => setSelectedImage(index)}
+                className={`product-gallery-dot${activeImageIndex === index ? " is-active" : ""}`}
+                onClick={() => {
+                  setSelectedImage(index);
+                  setIsPreviewing(false);
+                }}
                 aria-label={`View ${image.label} image`}
                 aria-pressed={selectedImage === index}
               />
@@ -164,7 +199,7 @@ function ProductDetailsPage({ product, onAdd }) {
       </nav>
       <div className="product-detail-layout">
         <section className="product-detail-gallery" aria-label={`${product.name} photos`}>
-          <div className="product-detail-image-stage">
+          <div className={`product-detail-image-stage${product.gallerySurface ? ` gallery-surface-${product.gallerySurface}` : ""}`}>
             {product.images?.length ? (
               <img className="product-detail-image" src={assetUrl(product.images[selectedImage].src)} alt={product.images[selectedImage].alt} />
             ) : (
@@ -502,7 +537,7 @@ function App() {
         @media(prefers-reduced-motion:reduce){.hero-copy>*,.hero-featured-product,.hero-art:after{animation:none!important}}
         .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:17px}.section-title{margin:0;font:600 25px Manrope,sans-serif;letter-spacing:-.055em;color:#29362d}.section-subtitle{margin:6px 0 0;color:#7a8078;font-size:11px}.sort-select{border:1px solid #e0dfd8;background:#fbfaf7;color:#4f574e;padding:10px 12px;font-size:10px;outline:none}
         .filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 23px}.filter{border:1px solid #e0dfd8;border-radius:99px;background:transparent;color:#626960;padding:8px 14px;font-size:10px}.filter.active{border-color:#344a3a;background:#344a3a;color:#fff}
-        .product-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 17px;padding-bottom:72px}.product-grid.is-single{grid-template-columns:minmax(0,280px)}.product-card{min-width:0;background:#fbfaf7;border:1px solid #ebe9e2;transition:transform .2s,box-shadow .2s}.product-card:hover{transform:translateY(-3px);box-shadow:0 13px 28px #2633260d}
+        .product-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 17px;padding-bottom:72px}.product-grid.is-single{grid-template-columns:minmax(0,280px)}.product-card{min-width:0;background:#fbfaf7;border:1px solid #ebe9e2;border-radius:8px;overflow:hidden;transition:transform .2s,box-shadow .2s}.product-card:hover{transform:translateY(-3px);box-shadow:0 13px 28px #2633260d}
         .product-visual{height:210px;position:relative;display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,#eeede7,#e6e5de)}.product-visual-link{position:absolute;inset:0;display:grid;place-items:center;color:inherit;text-decoration:none}.product-visual-link:focus-visible{outline:2px solid var(--palette-blue);outline-offset:-3px}.product-photo{width:100%;height:100%;object-fit:contain;padding:7px 16px 23px}.product-gallery-selector{position:absolute;z-index:2;bottom:8px;left:50%;transform:translateX(-50%);display:flex;gap:6px;padding:5px 8px;border-radius:99px;background:#ffffffd9}.product-gallery-dot{width:7px;height:7px;padding:0;border:1px solid #7d8792;border-radius:50%;background:#fff}.product-gallery-dot.is-active{border-color:var(--palette-blue);background:var(--palette-blue)}.product-tag{position:absolute;top:12px;left:12px;z-index:2;color:#566454;font-size:8px;letter-spacing:.12em;font-weight:700}.favorite-button{position:absolute;top:8px;right:9px;z-index:2;border:0;background:#fbfaf7d9;border-radius:50%;width:30px;height:30px;color:#536055;font-size:19px}.favorite-button.is-favorite{color:#ba6659}
         .phone-stage{width:100%;height:100%;display:grid;place-items:center;position:relative;perspective:700px}.phone-shadow{position:absolute;width:85px;height:160px;background:#6770631c;filter:blur(20px);transform:translate(17px,24px) rotate(12deg);border-radius:50%}.phone-device{position:relative;width:91px;height:170px;border-radius:18px;padding:4px;background:linear-gradient(135deg,#d9d4c8,var(--phone-color) 45%,#655f56);transform:rotate(-9deg) rotateY(-12deg);box-shadow:7px 9px 13px #27302638, inset 0 0 0 1px #ffffff90}.phone-frame{position:relative;width:100%;height:100%;border-radius:15px;padding:4px;background:#181b1c;overflow:hidden}.phone-screen{position:relative;height:100%;border-radius:12px;overflow:hidden;background:radial-gradient(ellipse at 68% 32%,#faf6e9 0,#e7bfa2 16%,transparent 34%),radial-gradient(ellipse at 30% 67%,#798b77 0,#415044 33%,transparent 56%),linear-gradient(145deg,#bec9b8,#68796a 50%,#28382d)}
         .screen-shine{position:absolute;inset:0;background:linear-gradient(120deg,#ffffff47,transparent 36%,#ffffff0d 62%,transparent)}.screen-time{position:absolute;left:7px;top:10px;color:#ffffffdc;font:600 8px Manrope,sans-serif}.screen-camera{position:absolute;right:5px;top:5px;width:26px;height:9px;border-radius:9px;background:#111719;display:flex;align-items:center;justify-content:space-around}.screen-camera i{width:3px;height:3px;border-radius:50%;background:#364746}
@@ -558,6 +593,15 @@ function App() {
         button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--palette-blue);outline-offset:3px}
         .signin-action{padding:7px 10px;border:1px solid #cfe0f0;background:#fff;color:var(--palette-blue);transition:background .18s,border-color .18s}.signin-action:hover{background:#e8f1fb;border-color:var(--palette-blue)}.signin-action .action-label{display:inline}.signin-icon{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
         .cart-icon{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+        .product-photo{transition:transform .35s ease,filter .35s ease}.product-card:hover .product-photo{transform:scale(1.045);filter:saturate(1.05)}.product-photo.is-previewing{animation:product-preview-frame .45s ease both}@keyframes product-preview-frame{from{opacity:.55;transform:scale(1.02)}to{opacity:1;transform:scale(1)}}@media(prefers-reduced-motion:reduce){.product-photo,.product-card:hover .product-photo{animation:none!important;transition:none!important;transform:none!important;filter:none!important}}
+        .product-detail-image-stage.gallery-surface-light{background:#fff}.product-detail-image-stage.gallery-surface-dark{background:#000}.product-detail-image-stage.gallery-surface-light .product-detail-image,.product-detail-image-stage.gallery-surface-dark .product-detail-image{padding:0}
+        .product-card{transition:transform .2s,box-shadow .2s,border-color .2s,background-color .2s}.product-card:hover,.product-card:focus-within{border-color:color-mix(in srgb,var(--product-accent) 58%,#e2e6ec);background-color:color-mix(in srgb,#fff 97%,var(--product-accent));box-shadow:0 0 0 1px color-mix(in srgb,var(--product-accent) 42%,transparent),0 10px 24px color-mix(in srgb,var(--product-accent) 28%,transparent)}
+        .product-card:focus-within .product-photo{transform:scale(1.045);filter:saturate(1.05)}
+        .product-card{position:relative;border-top:3px solid var(--card-bright);animation:card-rise .6s cubic-bezier(.2,.7,.25,1) var(--card-delay) backwards;transition:transform .3s cubic-bezier(.2,.7,.25,1),box-shadow .3s,border-color .3s,background-color .3s}.product-card:hover,.product-card:focus-within{transform:translateY(-6px);border-color:var(--card-bright);background-color:color-mix(in srgb,#fff 94%,var(--card-bright));box-shadow:0 0 0 1px color-mix(in srgb,var(--card-bright) 55%,transparent),0 16px 32px color-mix(in srgb,var(--card-bright) 32%,transparent)}
+        .product-visual{background:radial-gradient(circle at 75% 20%,color-mix(in srgb,var(--card-bright) 38%,#fff),transparent 60%),linear-gradient(145deg,color-mix(in srgb,var(--card-bright) 22%,#fff),color-mix(in srgb,var(--card-bright) 8%,#fff))}.product-visual:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(110deg,transparent 35%,#ffffff8c 50%,transparent 65%);transform:translateX(-120%)}.product-card:hover .product-visual:after{animation:card-shine .9s ease}
+        .product-tag{padding:4px 7px;border-radius:999px;background:var(--card-bright);color:#fff;text-shadow:0 1px 2px #0004;box-shadow:0 3px 10px color-mix(in srgb,var(--card-bright) 45%,transparent)}.product-card:hover .product-tag{animation:tag-pop .45s cubic-bezier(.3,1.6,.5,1)}.product-card .discount{color:color-mix(in srgb,var(--card-bright) 70%,#000);font-weight:700}.product-card .add-button{transition:background .2s,transform .2s}.product-card:hover .add-button{background:color-mix(in srgb,var(--card-bright) 75%,#000)}.product-card .add-button:active{transform:scale(.95)}
+        @keyframes card-rise{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:none}}@keyframes card-shine{to{transform:translateX(120%)}}@keyframes tag-pop{40%{transform:scale(1.15)}to{transform:scale(1)}}
+        @media(prefers-reduced-motion:reduce){.product-card,.product-card:hover .product-visual:after,.product-card:hover .product-tag{animation:none!important}.product-card:hover,.product-card:focus-within{transform:none}}
         .search{position:relative;z-index:6}.search-suggestions{position:absolute;top:calc(100% + 9px);left:0;right:0;z-index:30;display:grid;gap:2px;max-height:min(420px,70vh);overflow-y:auto;padding:7px;border:1px solid #dce5ef;background:#fff;box-shadow:0 16px 36px #39394320}.search-suggestion{width:100%;min-width:0;display:flex;align-items:center;gap:10px;padding:8px;border:0;background:transparent;color:var(--palette-charcoal);text-align:left;transition:background .15s}.search-suggestion:hover,.search-suggestion.is-active{background:#f0f6fc}.search-suggestion img{flex:0 0 42px;width:42px;height:42px;object-fit:contain;background:#f3f6fa}.search-suggestion-info{min-width:0;flex:1;display:grid;gap:4px}.search-suggestion-info strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;font-weight:600}.search-suggestion-info small{color:#777985;font-size:8px}.search-suggestion-price{flex:0 0 auto;color:var(--palette-blue);font-size:10px;white-space:nowrap}.search-suggestions-empty{padding:14px;color:#777985;font-size:10px}
         .cart-total .slide-pay-wrap{display:block;width:100%;margin-top:16px}.cart-total .slide-pay{width:100%}.cart-total .slide-pay-caption{font-size:10px;font-weight:400}
         .slide-pay-wrap{margin-top:16px}.slide-pay{--slide-handle-x:0;position:relative;height:56px;padding:4px;border-radius:28px;background:#282c32;display:flex;align-items:center;overflow:hidden;touch-action:pan-y;user-select:none;transition:background .2s}.slide-pay-label{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:600;pointer-events:none;transition:opacity .15s}.slide-pay-handle{position:relative;z-index:1;flex:0 0 48px;width:48px;height:48px;border:0;border-radius:50%;background:#fff;color:#387fc8;display:grid;place-items:center;box-shadow:0 2px 8px #0003;cursor:grab;touch-action:none;transition:transform .18s cubic-bezier(.2,.7,.25,1),background .18s,color .18s}.slide-pay-handle:active{cursor:grabbing}.slide-pay-handle span{font-size:30px;line-height:1;transform:translateY(-2px)}.slide-pay.is-unavailable{background:#a33c46;animation:slide-pay-shake .35s ease-in-out}.slide-pay.is-unavailable .slide-pay-handle{background:#fff;color:#a33c46}.slide-pay-caption{display:flex;justify-content:space-between;margin-top:9px;color:#777985;font-size:10px}.slide-pay-caption strong{color:var(--palette-charcoal);font-size:11px}.slide-pay-announcement{display:block;min-height:0;margin-top:4px;color:#a33c46;font-size:9px;line-height:1.4}.slide-pay-announcement:empty{display:none}@keyframes slide-pay-shake{25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}@media(prefers-reduced-motion:reduce){.slide-pay,.slide-pay-handle,.slide-pay-label{transition:none!important}.slide-pay.is-unavailable{animation:none!important}}
@@ -721,7 +765,7 @@ function App() {
               <div className="section-head"><div><h2 className="section-title">{showFavorites ? "Your favorites" : "Find your next favorite"}</h2><p className="section-subtitle">{shownProducts.length} electronics picks across {categories.length - 1} categories · Prices in Indian rupees</p></div><select className="sort-select" aria-label="Sort electronics" value={sort} onChange={(event) => setSort(event.target.value)}><option value="featured">Sort: Featured</option><option value="price-low">Price: Low to high</option><option value="price-high">Price: High to low</option><option value="rating">Top rated</option></select></div>
               <div className={`product-grid${shownProducts.length === 1 ? " is-single" : ""}`}>
                 {shownProducts.length
-                  ? shownProducts.map((product) => <ProductCard key={product.id} product={product} favorite={favorites.includes(product.id)} onFavorite={toggleFavorite} onAdd={addToCart} />)
+                  ? shownProducts.map((product, index) => <ProductCard key={product.id} index={index} product={product} favorite={favorites.includes(product.id)} onFavorite={toggleFavorite} onAdd={addToCart} />)
                   : <div className="empty-state"><h3>{showFavorites && !favorites.length ? "No favorites just yet" : "No electronics found"}</h3><p>{showFavorites && !favorites.length ? "Tap the heart on an item to save it here." : "Try another search or choose a different category."}</p>{showFavorites && <button className="hero-cta" onClick={() => setShowFavorites(false)}>Browse all electronics</button>}</div>}
               </div>
             </main>
