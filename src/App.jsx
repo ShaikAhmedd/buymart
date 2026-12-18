@@ -422,16 +422,37 @@ function App() {
       `${product.name} ${product.brand} ${product.category} ${product.specs}`.toLowerCase();
     const matchRank = (product) => {
       const name = product.name.toLowerCase();
-      if (name === searchTerm) return 0;
-      if (name.startsWith(searchTerm)) return 1;
+      const brand = product.brand.toLowerCase();
+      if (name === searchTerm || brand === searchTerm) return 0;
+      if (name.startsWith(searchTerm) || brand.startsWith(searchTerm)) return 1;
       if (terms.every((term) => name.includes(term))) return 2;
       return 3;
     };
-    return products
+    const matches = products
       .filter((product) => terms.every((term) => searchableText(product).includes(term)))
-      .sort((a, b) => matchRank(a) - matchRank(b))
-      .slice(0, 6);
+      .sort((a, b) => matchRank(a) - matchRank(b));
+    const groups = [];
+    for (const product of matches) {
+      let group = groups.find((item) => item.brand === product.brand);
+      if (!group) {
+        group = { brand: product.brand, products: [] };
+        groups.push(group);
+      }
+      group.products.push(product);
+    }
+    return groups.map((group) => {
+      const brandMatches = group.brand.toLowerCase().startsWith(searchTerm);
+      const brandTotal = products.filter((product) => product.brand === group.brand).length;
+      return { ...group, brandMatches, brandTotal };
+    });
   }, [query]);
+
+  const suggestionOptions = useMemo(() => searchSuggestions.flatMap((group) => [
+    ...(group.brandMatches && group.brandTotal > 1
+      ? [{ type: "brand", key: `brand-${group.brand}`, id: `brand-suggestion-${group.brand.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`, brand: group.brand, count: group.brandTotal }]
+      : []),
+    ...group.products.map((product) => ({ type: "product", key: `product-${product.id}`, id: `product-suggestion-${product.id}`, product })),
+  ]), [searchSuggestions]);
 
   useEffect(() => {
     if (isProductPage || selectedSearchProductId === null) return undefined;
@@ -459,20 +480,49 @@ function App() {
     setOpenCategoryMenu(null);
   }
 
+  function selectBrandSuggestion(brand) {
+    if (isProductPage) {
+      window.location.href = baseUrl;
+      return;
+    }
+    setQuery(brand);
+    setSelectedCategory("All electronics");
+    setShowFavorites(false);
+    setActiveSuggestionIndex(-1);
+    setSearchFocused(false);
+    setOpenCategoryMenu(null);
+    document.getElementById("electronics")?.scrollIntoView({ behavior: "smooth" });
+  }
+
+  function selectOption(option) {
+    if (option.type === "brand") selectBrandSuggestion(option.brand);
+    else selectSearchSuggestion(option.product);
+  }
+
+  function showAllSearchResults() {
+    setActiveSuggestionIndex(-1);
+    setSearchFocused(false);
+    setSelectedCategory("All electronics");
+    setShowFavorites(false);
+    document.getElementById("electronics")?.scrollIntoView({ behavior: "smooth" });
+  }
+
   function handleSearchKeyDown(event) {
     if (event.key === "Escape") {
       setSearchFocused(false);
       setActiveSuggestionIndex(-1);
-    } else if (event.key === "ArrowDown" && searchSuggestions.length) {
+    } else if (event.key === "ArrowDown" && suggestionOptions.length) {
       event.preventDefault();
       setSearchFocused(true);
-      setActiveSuggestionIndex((index) => Math.min(index + 1, searchSuggestions.length - 1));
-    } else if (event.key === "ArrowUp" && searchSuggestions.length) {
+      setActiveSuggestionIndex((index) => Math.min(index + 1, suggestionOptions.length - 1));
+    } else if (event.key === "ArrowUp" && suggestionOptions.length) {
       event.preventDefault();
       setActiveSuggestionIndex((index) => Math.max(index - 1, -1));
-    } else if (event.key === "Enter" && searchSuggestions.length) {
+    } else if (event.key === "Enter" && suggestionOptions.length) {
       event.preventDefault();
-      selectSearchSuggestion(searchSuggestions[Math.max(activeSuggestionIndex, 0)]);
+      if (activeSuggestionIndex >= 0) selectOption(suggestionOptions[activeSuggestionIndex]);
+      else if (isProductPage) selectOption(suggestionOptions[0]);
+      else showAllSearchResults();
     }
   }
 
@@ -602,7 +652,7 @@ function App() {
         .product-tag{padding:4px 7px;border-radius:999px;background:var(--card-bright);color:#fff;text-shadow:0 1px 2px #0004;box-shadow:0 3px 10px color-mix(in srgb,var(--card-bright) 45%,transparent)}.product-card:hover .product-tag{animation:tag-pop .45s cubic-bezier(.3,1.6,.5,1)}.product-card .discount{color:color-mix(in srgb,var(--card-bright) 70%,#000);font-weight:700}.product-card .add-button{transition:background .2s,transform .2s}.product-card:hover .add-button{background:color-mix(in srgb,var(--card-bright) 75%,#000)}.product-card .add-button:active{transform:scale(.95)}
         @keyframes card-rise{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:none}}@keyframes card-shine{to{transform:translateX(120%)}}@keyframes tag-pop{40%{transform:scale(1.15)}to{transform:scale(1)}}
         @media(prefers-reduced-motion:reduce){.product-card,.product-card:hover .product-visual:after,.product-card:hover .product-tag{animation:none!important}.product-card:hover,.product-card:focus-within{transform:none}}
-        .search{position:relative;z-index:6}.search-suggestions{position:absolute;top:calc(100% + 9px);left:0;right:0;z-index:30;display:grid;gap:2px;max-height:min(420px,70vh);overflow-y:auto;padding:7px;border:1px solid #dce5ef;background:#fff;box-shadow:0 16px 36px #39394320}.search-suggestion{width:100%;min-width:0;display:flex;align-items:center;gap:10px;padding:8px;border:0;background:transparent;color:var(--palette-charcoal);text-align:left;transition:background .15s}.search-suggestion:hover,.search-suggestion.is-active{background:#f0f6fc}.search-suggestion img{flex:0 0 42px;width:42px;height:42px;object-fit:contain;background:#f3f6fa}.search-suggestion-info{min-width:0;flex:1;display:grid;gap:4px}.search-suggestion-info strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;font-weight:600}.search-suggestion-info small{color:#777985;font-size:8px}.search-suggestion-price{flex:0 0 auto;color:var(--palette-blue);font-size:10px;white-space:nowrap}.search-suggestions-empty{padding:14px;color:#777985;font-size:10px}
+        .search{position:relative;z-index:6}.search-suggestions{position:absolute;top:calc(100% + 9px);left:0;right:0;z-index:30;display:grid;gap:2px;max-height:min(420px,70vh);overflow-y:auto;padding:7px;border:1px solid #dce5ef;background:#fff;box-shadow:0 16px 36px #39394320}.search-suggestion{width:100%;min-width:0;display:flex;align-items:center;gap:10px;padding:8px;border:0;background:transparent;color:var(--palette-charcoal);text-align:left;transition:background .15s}.search-suggestion:hover,.search-suggestion.is-active{background:#f0f6fc}.search-suggestion img{flex:0 0 42px;width:42px;height:42px;object-fit:contain;background:#f3f6fa}.search-suggestion-info{min-width:0;flex:1;display:grid;gap:4px}.search-suggestion-info strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;font-weight:600}.search-suggestion-info small{color:#777985;font-size:8px}.search-suggestion-price{flex:0 0 auto;color:var(--palette-blue);font-size:10px;white-space:nowrap}.search-suggestions-empty{padding:14px;color:#777985;font-size:10px}.search-suggestions-summary{padding:4px 8px 6px;color:#777985;font-size:9px}.search-suggestion-group{display:grid;gap:2px}.search-suggestion-group+.search-suggestion-group{margin-top:4px;padding-top:6px;border-top:1px solid #eef2f6}.search-suggestion-group-label{display:flex;align-items:baseline;justify-content:space-between;padding:4px 8px;color:var(--palette-charcoal);font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}.search-suggestion-group-label small{color:#9a9ca6;font-weight:500;letter-spacing:0;text-transform:none}.search-suggestion-all{justify-content:space-between;color:var(--palette-blue);font-size:10px;font-weight:600}
         .cart-total .slide-pay-wrap{display:block;width:100%;margin-top:16px}.cart-total .slide-pay{width:100%}.cart-total .slide-pay-caption{font-size:10px;font-weight:400}
         .slide-pay-wrap{margin-top:16px}.slide-pay{--slide-handle-x:0;position:relative;height:56px;padding:4px;border-radius:28px;background:#282c32;display:flex;align-items:center;overflow:hidden;touch-action:pan-y;user-select:none;transition:background .2s}.slide-pay-label{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:600;pointer-events:none;transition:opacity .15s}.slide-pay-handle{position:relative;z-index:1;flex:0 0 48px;width:48px;height:48px;border:0;border-radius:50%;background:#fff;color:#387fc8;display:grid;place-items:center;box-shadow:0 2px 8px #0003;cursor:grab;touch-action:none;transition:transform .18s cubic-bezier(.2,.7,.25,1),background .18s,color .18s}.slide-pay-handle:active{cursor:grabbing}.slide-pay-handle span{font-size:30px;line-height:1;transform:translateY(-2px)}.slide-pay.is-unavailable{background:#a33c46;animation:slide-pay-shake .35s ease-in-out}.slide-pay.is-unavailable .slide-pay-handle{background:#fff;color:#a33c46}.slide-pay-caption{display:flex;justify-content:space-between;margin-top:9px;color:#777985;font-size:10px}.slide-pay-caption strong{color:var(--palette-charcoal);font-size:11px}.slide-pay-announcement{display:block;min-height:0;margin-top:4px;color:#a33c46;font-size:9px;line-height:1.4}.slide-pay-announcement:empty{display:none}@keyframes slide-pay-shake{25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}@media(prefers-reduced-motion:reduce){.slide-pay,.slide-pay-handle,.slide-pay-label{transition:none!important}.slide-pay.is-unavailable{animation:none!important}}
       `}</style>
@@ -637,30 +687,60 @@ function App() {
               aria-expanded={searchFocused && Boolean(query.trim())}
               aria-controls={searchFocused && query.trim() ? "product-search-suggestions" : undefined}
               aria-activedescendant={searchFocused && activeSuggestionIndex >= 0
-                ? `product-suggestion-${searchSuggestions[activeSuggestionIndex]?.id}`
+                ? suggestionOptions[activeSuggestionIndex]?.id
                 : undefined}
             />
             {searchFocused && query.trim() && (
               searchSuggestions.length ? (
                 <div className="search-suggestions" id="product-search-suggestions" role="listbox" aria-label="Product suggestions">
-                  {searchSuggestions.map((product, index) => (
-                    <button
-                      key={product.id}
-                      id={`product-suggestion-${product.id}`}
-                      type="button"
-                      role="option"
-                      aria-selected={activeSuggestionIndex === index}
-                      className={`search-suggestion${activeSuggestionIndex === index ? " is-active" : ""}`}
-                      onMouseDown={(event) => event.preventDefault()}
-                      onClick={() => selectSearchSuggestion(product)}
-                    >
-                      <img src={assetUrl(product.images[0].src)} alt="" />
-                      <span className="search-suggestion-info">
-                        <strong>{product.name}</strong>
-                        <small>{product.brand} · {product.category}</small>
-                      </span>
-                      <strong className="search-suggestion-price">{formatPrice(product.price)}</strong>
-                    </button>
+                  <div className="search-suggestions-summary">
+                    {suggestionOptions.filter((option) => option.type === "product").length} matching products — choose one
+                  </div>
+                  {searchSuggestions.map((group) => (
+                    <div className="search-suggestion-group" role="group" aria-label={`${group.brand} products`} key={group.brand}>
+                      <div className="search-suggestion-group-label" aria-hidden="true">
+                        <span>{group.brand}</span><small>{group.products.length} {group.products.length === 1 ? "product" : "products"}</small>
+                      </div>
+                      {suggestionOptions.map((option, index) => {
+                        const belongs = option.type === "brand" ? option.brand === group.brand : option.product.brand === group.brand;
+                        if (!belongs) return null;
+                        const isActive = activeSuggestionIndex === index;
+                        return option.type === "brand" ? (
+                          <button
+                            key={option.key}
+                            id={option.id}
+                            type="button"
+                            role="option"
+                            aria-selected={isActive}
+                            className={`search-suggestion search-suggestion-all${isActive ? " is-active" : ""}`}
+                            onMouseDown={(event) => event.preventDefault()}
+                            onMouseEnter={() => setActiveSuggestionIndex(index)}
+                            onClick={() => selectOption(option)}
+                          >
+                            View all {option.count} {option.brand} products <span aria-hidden="true">→</span>
+                          </button>
+                        ) : (
+                          <button
+                            key={option.key}
+                            id={option.id}
+                            type="button"
+                            role="option"
+                            aria-selected={isActive}
+                            className={`search-suggestion${isActive ? " is-active" : ""}`}
+                            onMouseDown={(event) => event.preventDefault()}
+                            onMouseEnter={() => setActiveSuggestionIndex(index)}
+                            onClick={() => selectOption(option)}
+                          >
+                            <img src={assetUrl(option.product.images[0].src)} alt="" />
+                            <span className="search-suggestion-info">
+                              <strong>{option.product.name}</strong>
+                              <small>{option.product.category} · {option.product.specs}</small>
+                            </span>
+                            <strong className="search-suggestion-price">{formatPrice(option.product.price)}</strong>
+                          </button>
+                        );
+                      })}
+                    </div>
                   ))}
                 </div>
               ) : (
