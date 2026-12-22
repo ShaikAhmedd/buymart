@@ -1,0 +1,1 @@
+export default function PaperConfetti() { return null; }

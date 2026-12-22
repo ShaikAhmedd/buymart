@@ -1,5 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import heroElectronicsImage from "./assets/hero-electronics.png";
+import HeroDots from "./HeroDots";
+import FooterParticles from "./FooterParticles";
+import PaperConfetti from "./PaperConfetti";
 
 const baseUrl = import.meta.env.BASE_URL;
 const assetUrl = (path) => `${baseUrl}${path.replace(/^\/+/, "")}`;
@@ -398,7 +401,179 @@ function SlideToPay({ amount, onConfirm }) {
   );
 }
 
+function SignInModal({ onClose, onSignIn }) {
+  const [mode, setMode] = useState("signin");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    if (mode === "signup" && !name.trim()) { setError("Please enter your name."); return; }
+    if (!email.includes("@")) { setError("Please enter a valid email."); return; }
+    if (password.length < 6) { setError("Password must be at least 6 characters."); return; }
+    onSignIn({ name: mode === "signup" ? name.trim() : email.split("@")[0], email });
+  }
+
+  return (
+    <div className="modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="modal" role="dialog" aria-modal="true" aria-label={mode === "signin" ? "Sign in" : "Create account"}>
+        <h2>{mode === "signin" ? "Sign in" : "Create account"}</h2>
+        <p>{mode === "signin" ? "Welcome back to BuyMart." : "Join BuyMart to save favorites and more."}</p>
+        <form onSubmit={handleSubmit}>
+          {mode === "signup" && (
+            <div className="modal-field">
+              <label htmlFor="modal-name">NAME</label>
+              <input id="modal-name" type="text" value={name} onChange={(e) => { setName(e.target.value); setError(""); }} autoComplete="name" />
+            </div>
+          )}
+          <div className="modal-field">
+            <label htmlFor="modal-email">EMAIL</label>
+            <input id="modal-email" type="email" value={email} onChange={(e) => { setEmail(e.target.value); setError(""); }} autoComplete="email" />
+          </div>
+          <div className="modal-field">
+            <label htmlFor="modal-password">PASSWORD</label>
+            <input id="modal-password" type="password" value={password} onChange={(e) => { setPassword(e.target.value); setError(""); }} autoComplete={mode === "signup" ? "new-password" : "current-password"} />
+          </div>
+          {error && <p className="modal-error">{error}</p>}
+          <button className="modal-submit" type="submit">{mode === "signin" ? "Sign in" : "Create account"}</button>
+        </form>
+        <div className="modal-footer">
+          <span>{mode === "signin" ? "New to BuyMart?" : "Already have an account?"}</span>
+          <button type="button" onClick={() => { setMode(mode === "signin" ? "signup" : "signin"); setError(""); }}>
+            {mode === "signin" ? "Create account" : "Sign in"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CheckoutPage({ cart, cartTotal, onClose, onConfirm, isPage = false }) {
+  const [step, setStep] = useState("details"); // details | confirm | success
+  const [form, setForm] = useState({ name: "", email: "", phone: "", address: "", city: "", pincode: "", state: "" });
+  const [errors, setErrors] = useState({});
+  const confettiRef = useRef(null);
+  const delivery = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" });
+  const discount = Math.round(cartTotal * 0.05);
+  const finalTotal = cartTotal - discount;
+
+  function validate() {
+    const e = {};
+    if (!form.name.trim()) e.name = "Required";
+    if (!form.email.includes("@")) e.email = "Valid email required";
+    if (!/^[0-9]{10}$/.test(form.phone)) e.phone = "10-digit number required";
+    if (!form.address.trim()) e.address = "Required";
+    if (!form.city.trim()) e.city = "Required";
+    if (!/^[0-9]{6}$/.test(form.pincode)) e.pincode = "6-digit pincode required";
+    if (!form.state.trim()) e.state = "Required";
+    setErrors(e);
+    return Object.keys(e).length === 0;
+  }
+
+  function Field({ id, label, type = "text", placeholder }) {
+    return (
+      <div className="co-field">
+        <label htmlFor={id}>{label}</label>
+        <input id={id} type={type} placeholder={placeholder} value={form[id]} onChange={(e) => { setForm((f) => ({ ...f, [id]: e.target.value })); setErrors((er) => ({ ...er, [id]: undefined })); }} />
+        {errors[id] && <span className="co-error">{errors[id]}</span>}
+      </div>
+    );
+  }
+
+  return (
+    <div className={isPage ? "co-page-wrap" : "co-overlay"} onMouseDown={isPage ? undefined : (e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className={isPage ? "co-page co-page-full" : "co-page"} role={isPage ? undefined : "dialog"} aria-modal={isPage ? undefined : "true"} aria-label="Checkout">
+        <div className="co-header">
+          <button className="co-back" onClick={step === "confirm" ? () => setStep("details") : onClose} aria-label="Back">←</button>
+          <h2>{step === "details" ? "Checkout" : "Confirm order"}</h2>
+          <button className="co-close" onClick={onClose} aria-label="Close">×</button>
+        </div>
+
+        <div className="co-body">
+          {step === "details" ? (
+            <div className="co-layout">
+              <div className="co-form-section">
+                <p className="co-section-title">Delivery details</p>
+                <div className="co-row">
+                  <Field id="name" label="Full name" placeholder="Ahmed Khan" />
+                  <Field id="email" label="Email" type="email" placeholder="ahmed@email.com" />
+                </div>
+                <Field id="phone" label="Phone number" placeholder="9876543210" />
+                <Field id="address" label="Address" placeholder="House no., Street, Area" />
+                <div className="co-row">
+                  <Field id="city" label="City" placeholder="Mumbai" />
+                  <Field id="pincode" label="Pincode" placeholder="400001" />
+                </div>
+                <Field id="state" label="State" placeholder="Maharashtra" />
+                <div className="co-delivery-info">
+                  <span className="co-delivery-icon">🚚</span>
+                  <div><strong>Expected delivery</strong><span>{delivery}</span></div>
+                </div>
+              </div>
+              <div className="co-summary">
+                <p className="co-section-title">Order summary</p>
+                {cart.map((item) => (
+                  <div className="co-summary-item" key={item.id}>
+                    <img src={item.images?.[0]?.src ? `${import.meta.env.BASE_URL}${item.images[0].src.replace(/^\/+/, "")}` : ""} alt={item.name} />
+                    <div><span>{item.name}</span><small>Qty: {item.quantity}</small></div>
+                    <strong>₹{(item.price * item.quantity).toLocaleString("en-IN")}</strong>
+                  </div>
+                ))}
+                <div className="co-summary-total">
+                  <div><span>Subtotal</span><span>₹{cartTotal.toLocaleString("en-IN")}</span></div>
+                  <div><span>Delivery</span><span className="co-free">FREE</span></div>
+                  <div className="co-grand"><span>Total</span><span>₹{cartTotal.toLocaleString("en-IN")}</span></div>
+                </div>
+                <button className="co-btn" onClick={() => { if (validate()) setStep("confirm"); }}>Review order →</button>
+              </div>
+            </div>
+          ) : (
+            <div className="co-confirm">
+              <div className="co-confirm-address">
+                <p className="co-section-title">Delivering to</p>
+                <p>{form.name}</p>
+                <p>{form.address}, {form.city} — {form.pincode}</p>
+                <p>{form.state}</p>
+                <p>{form.phone} · {form.email}</p>
+                <div className="co-delivery-info">
+                  <span className="co-delivery-icon">🚚</span>
+                  <div><strong>Expected delivery</strong><span>{delivery}</span></div>
+                </div>
+              </div>
+              <div className="co-summary">
+                <p className="co-section-title">Order summary</p>
+                {cart.map((item) => (
+                  <div className="co-summary-item" key={item.id}>
+                    <img src={item.images?.[0]?.src ? `${import.meta.env.BASE_URL}${item.images[0].src.replace(/^\/+/, "")}` : ""} alt={item.name} />
+                    <div><span>{item.name}</span><small>Qty: {item.quantity}</small></div>
+                    <strong>₹{(item.price * item.quantity).toLocaleString("en-IN")}</strong>
+                  </div>
+                ))}
+                <div className="co-summary-total">
+                  <div><span>Subtotal</span><span>₹{cartTotal.toLocaleString("en-IN")}</span></div>
+                  <div><span>Delivery</span><span className="co-free">FREE</span></div>
+                  <div className="co-grand"><span>Total</span><span>₹{cartTotal.toLocaleString("en-IN")}</span></div>
+                </div>
+                <button className="co-btn" onClick={onConfirm}>Place order</button>
+                <p className="co-disclaimer">This is a demo. No real payment will be charged.</p>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function App() {
+  const [, forceUpdate] = useState(0);
+  useEffect(() => {
+    const handler = () => forceUpdate((n) => n + 1);
+    window.addEventListener("popstate", handler);
+    return () => window.removeEventListener("popstate", handler);
+  }, []);
   const appPath = window.location.pathname.startsWith(baseUrl)
     ? `/${window.location.pathname.slice(baseUrl.length)}`
     : window.location.pathname;
@@ -407,6 +582,7 @@ function App() {
     ? products.find((product) => product.id === Number(productRouteMatch[1]))
     : undefined;
   const isProductPage = Boolean(productRouteMatch);
+  const isCheckoutPage = appPath === "/checkout";
   const [query, setQuery] = useState("");
   const [searchFocused, setSearchFocused] = useState(false);
   const [activeSuggestionIndex, setActiveSuggestionIndex] = useState(-1);
@@ -414,14 +590,33 @@ function App() {
   const [selectedCategory, setSelectedCategory] = useState("All electronics");
   const [openCategoryMenu, setOpenCategoryMenu] = useState(null);
   const [sort, setSort] = useState("featured");
+  const [filterBrands, setFilterBrands] = useState([]);
+  const [filterMaxPrice, setFilterMaxPrice] = useState(180000);
+  const [filterMinRating, setFilterMinRating] = useState(0);
+  const [openFilter, setOpenFilter] = useState(null);
   const [favorites, setFavorites] = useState([]);
   const [showFavorites, setShowFavorites] = useState(false);
+
+  const allBrands = useMemo(() => [...new Set(products.map((p) => p.brand))].sort(), []);
+  const hasActiveFilters = filterBrands.length > 0 || filterMaxPrice < 180000 || filterMinRating > 0;
+  function clearFilters() { setFilterBrands([]); setFilterMaxPrice(180000); setFilterMinRating(0); }
+  function toggleBrand(brand) { setFilterBrands((c) => c.includes(brand) ? c.filter((b) => b !== brand) : [...c, brand]); }
+
+  function clearFilters() { setFilterBrands([]); setFilterMaxPrice(180000); setFilterMinRating(0); }
+  function toggleBrand(brand) {
+    setFilterBrands((cur) => cur.includes(brand) ? cur.filter((b) => b !== brand) : [...cur, brand]);
+  }
   const [cart, setCart] = useState([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [toast, setToast] = useState("");
+  const [signInOpen, setSignInOpen] = useState(false);
+  const [user, setUser] = useState(null);
+  function openCheckout() { window.history.pushState({}, "", `${baseUrl}checkout`); window.dispatchEvent(new PopStateEvent("popstate")); }
+  function closeCheckout() { window.history.pushState({}, "", baseUrl); window.dispatchEvent(new PopStateEvent("popstate")); }
+  const heroDotsRef = useRef(null);
 
   useEffect(() => {
-    document.title = routeProduct ? `${routeProduct.name} | BuyMart` : isProductPage ? "Product not found | BuyMart" : "BuyMart — Everyday electronics";
+    document.title = routeProduct ? `${routeProduct.name} | BuyMart` : isProductPage ? "Product not found | BuyMart" : isCheckoutPage ? "Checkout | BuyMart" : "BuyMart — Everyday electronics";
   }, [isProductPage, routeProduct]);
 
   const shownProducts = useMemo(() => {
@@ -429,13 +624,16 @@ function App() {
       const matchesCategory = selectedCategory === "All electronics" || product.category === selectedCategory;
       const matchesSearch = `${product.name} ${product.brand} ${product.category} ${product.specs}`.toLowerCase().includes(query.trim().toLowerCase());
       const matchesFavorite = !showFavorites || favorites.includes(product.id);
-      return matchesCategory && matchesSearch && matchesFavorite;
+      const matchesBrand = filterBrands.length === 0 || filterBrands.includes(product.brand);
+      const matchesPrice = product.price <= filterMaxPrice;
+      const matchesRating = Number(product.rating) >= filterMinRating;
+      return matchesCategory && matchesSearch && matchesFavorite && matchesBrand && matchesPrice && matchesRating;
     });
     if (sort === "price-low") result = [...result].sort((a, b) => a.price - b.price);
     if (sort === "price-high") result = [...result].sort((a, b) => b.price - a.price);
     if (sort === "rating") result = [...result].sort((a, b) => Number(b.rating) - Number(a.rating));
     return result;
-  }, [favorites, query, selectedCategory, showFavorites, sort]);
+  }, [favorites, query, selectedCategory, showFavorites, sort, filterBrands, filterMaxPrice, filterMinRating]);
 
   const searchSuggestions = useMemo(() => {
     const searchTerm = query.trim().toLowerCase();
@@ -611,19 +809,42 @@ function App() {
         .category-menu-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.category-menu-category,.category-menu-product{display:flex;align-items:center;text-align:left;border:0;background:transparent;color:#39473b;text-decoration:none;transition:background .18s}.category-menu-category{gap:10px;min-height:54px;padding:9px}.category-menu-category:hover,.category-menu-product:hover{background:#f0f1eb}.category-menu-symbol{width:31px;height:31px;display:grid;place-items:center;background:#e9ede6;color:#526b52;font-size:17px}.category-menu-category span:nth-child(2),.category-menu-product span:nth-child(2){display:grid;gap:4px}.category-menu-category strong,.category-menu-product strong{font-size:10px;font-weight:600}.category-menu-category small,.category-menu-product small{font-size:8px;color:#858d82}
         .category-menu-products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 15px}.category-menu-products.is-single{grid-template-columns:minmax(0,1fr)}.category-menu-product{gap:10px;min-height:52px;padding:8px}.category-menu-index{color:#a1a99d;font-size:9px;font-variant-numeric:tabular-nums}.category-menu-product strong{max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.category-menu-product .category-menu-price{margin-left:auto;white-space:nowrap;color:#344a3a;font-size:10px}.category-menu-footer{display:flex;justify-content:flex-end;margin-top:12px;padding-top:12px;border-top:1px solid #edede7}.category-menu-footer button{display:flex;align-items:center;gap:10px;border:0;background:transparent;color:#405943;font-size:10px;font-weight:700}.category-menu-footer button span{font-size:15px;transition:transform .2s}.category-menu-footer button:hover span{transform:translateX(4px)}
         @keyframes dropdown-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
-        .hero{margin:30px 0 52px;min-height:390px;background:linear-gradient(112deg,#eef0e9 0%,#f1f1ec 54%,#e9ede6 100%);display:grid;grid-template-columns:1.04fr .96fr;overflow:hidden;position:relative}
-        .hero:after{content:'';position:absolute;left:52px;right:52px;bottom:0;height:1px;background:#d9ded5}
-        .hero-copy{padding:55px 0 58px 62px;align-self:center;position:relative;z-index:2}.eyebrow{font-size:9px;letter-spacing:.2em;color:#687b68;font-weight:700}.hero h1{max-width:500px;margin:17px 0 14px;font:500 clamp(39px,5.2vw,64px)/1.02 Manrope,sans-serif;letter-spacing:-.075em;color:#29392e}.hero p{margin:0;max-width:360px;color:#6b756a;font-size:12px;line-height:1.85}.hero-cta{display:inline-flex;align-items:center;gap:12px;margin-top:27px;border:0;border-bottom:1px solid #9da99a;background:transparent;color:#344a3a;padding:0 0 7px;font-size:10px;font-weight:700;letter-spacing:.02em;transition:gap .2s,color .2s}.hero-cta:hover{gap:17px;color:#607962}.add-button:hover{background:#506a53}
-        .hero-art{position:relative;display:grid;place-items:center;min-height:390px;overflow:hidden}.hero-art:before{content:'';position:absolute;width:310px;height:310px;border:1px solid #d5ddd3;border-radius:50%;right:calc(50% - 155px);top:calc(50% - 155px)}.hero-art:after{content:'';position:absolute;width:225px;height:225px;border-radius:50%;right:calc(50% - 112px);top:calc(50% - 112px);background:radial-gradient(circle,#e1e7de 0%,#e7ebe3 58%,#e9ede6 72%);animation:hero-halo 8s ease-in-out infinite}
-        .hero-featured-product{width:min(100%,500px);height:370px;position:relative;z-index:1;animation:hero-float 7s ease-in-out infinite}.hero-collage{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 24px #39394312)}
-        .hero-copy>*{animation:hero-copy-in .75s cubic-bezier(.2,.7,.25,1) both}.hero-copy>*:nth-child(2){animation-delay:.08s}.hero-copy>*:nth-child(3){animation-delay:.16s}.hero-copy>*:nth-child(4){animation-delay:.24s}
-        @keyframes hero-copy-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-        @keyframes hero-float{0%,100%{transform:translateY(1px)}50%{transform:translateY(-8px)}}
-        @keyframes hero-halo{0%,100%{transform:scale(1);opacity:.88}50%{transform:scale(1.04);opacity:1}}
-        @media(prefers-reduced-motion:reduce){.hero-copy>*,.hero-featured-product,.hero-art:after{animation:none!important}}
+        .hero{margin:0 -6.1%;padding:0 6.1%;background:linear-gradient(135deg,#060d1a 0%,#0b1628 40%,#0d1f3a 70%,#091525 100%);position:relative;overflow:hidden}
+        .hero-glow{position:absolute;border-radius:50%;pointer-events:none;filter:blur(80px);opacity:.55;z-index:1}
+        .hero-glow-1{width:520px;height:520px;right:-60px;top:-80px;background:radial-gradient(circle,#3b5fc0 0%,#6c3fc455 40%,transparent 70%)}
+        .hero-glow-2{width:380px;height:380px;left:30%;bottom:-120px;background:radial-gradient(circle,#1a3a6e 0%,transparent 70%)}
+        .hero-inner{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;align-items:center;min-height:520px;gap:0}
+        .hero-left{padding:72px 40px 72px 0;display:flex;flex-direction:column;gap:0}
+        .hero-deal-badge{display:inline-flex;align-items:center;gap:7px;background:transparent;border:1.5px solid #4a6fa5;color:#a8c4f0;font-size:9px;font-weight:700;letter-spacing:.13em;padding:7px 14px;border-radius:6px;width:fit-content;margin-bottom:24px}
+        .hero-headline{margin:0 0 20px;font:800 clamp(36px,4.5vw,62px)/1.05 Manrope,sans-serif;letter-spacing:-.04em;color:#f0f4ff}
+        .hero-highlight{background:linear-gradient(90deg,#7b9ef0,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+        .hero-sub{margin:0 0 32px;color:#7a90b0;font-size:13px;line-height:1.75;max-width:460px}
+        .hero-actions{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:36px}
+        .hero-btn-primary{display:inline-flex;align-items:center;gap:9px;padding:14px 28px;border:0;border-radius:6px;background:linear-gradient(135deg,#3b6fd4,#5b4fcf);color:#fff;font-size:12px;font-weight:700;letter-spacing:.01em;box-shadow:0 4px 20px #3b6fd455;transition:opacity .18s,transform .15s}.hero-btn-primary:hover{opacity:.88;transform:translateY(-1px)}
+        .hero-btn-secondary{display:inline-flex;align-items:center;gap:9px;padding:14px 24px;border:1.5px solid #2a3f60;border-radius:6px;background:transparent;color:#a8c4f0;font-size:12px;font-weight:600;transition:background .18s,border-color .18s}.hero-btn-secondary:hover{background:#ffffff0c;border-color:#4a6fa5}
+        .hero-trust{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.hero-trust span{display:inline-flex;align-items:center;gap:6px;color:#4e6a8a;font-size:10px}.hero-trust svg{width:14px;height:14px;color:#4a7fc1;flex-shrink:0}.hero-trust-dot{color:#2a3f60;font-size:14px}
+        .hero-right{position:relative;display:flex;align-items:center;justify-content:flex-end;height:100%}
+        .hero-collage{display:block;width:100%;max-width:640px;height:480px;object-fit:contain;object-position:center;filter:drop-shadow(0 0 60px #3b5fc055) drop-shadow(0 20px 40px #00000088);animation:hero-float 7s ease-in-out infinite}
+        @keyframes hero-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+        @media(prefers-reduced-motion:reduce){.hero-collage{animation:none!important}}
         .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:17px}.section-title{margin:0;font:600 25px Manrope,sans-serif;letter-spacing:-.055em;color:#29362d}.section-subtitle{margin:6px 0 0;color:#7a8078;font-size:11px}.sort-select{border:1px solid #e0dfd8;background:#fbfaf7;color:#4f574e;padding:10px 12px;font-size:10px;outline:none}
-        .filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 23px}.filter{border:1px solid #e0dfd8;border-radius:99px;background:transparent;color:#626960;padding:8px 14px;font-size:10px}.filter.active{border-color:#344a3a;background:#344a3a;color:#fff}
-        .product-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 17px;padding-bottom:72px}.product-grid.is-single{grid-template-columns:minmax(0,280px)}.product-card{min-width:0;background:#fbfaf7;border:1px solid #ebe9e2;border-radius:8px;overflow:hidden;transition:transform .2s,box-shadow .2s}.product-card:hover{transform:translateY(-3px);box-shadow:0 13px 28px #2633260d}
+        .shop-layout{display:grid;grid-template-columns:220px 1fr;gap:28px;align-items:start}
+        .filter-sidebar{background:#fff;border:1px solid #e2e6ec;border-radius:8px;padding:18px;position:sticky;top:16px}
+        .filter-sidebar-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #eef0f4}
+        .filter-sidebar-head span{font:700 13px Manrope,sans-serif;color:var(--palette-charcoal)}
+        .filter-clear{border:0;background:none;color:var(--palette-blue);font-size:10px;padding:0;cursor:pointer}
+        .filter-group{margin-bottom:20px;padding-bottom:18px;border-bottom:1px solid #eef0f4}.filter-group:last-child{margin-bottom:0;padding-bottom:0;border-bottom:0}
+        .filter-group-title{font-size:10px;font-weight:700;letter-spacing:.06em;color:#777985;text-transform:uppercase;margin-bottom:10px}
+        .filter-price-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--palette-charcoal);font-weight:600;margin-bottom:8px}
+        .filter-range{width:100%;accent-color:var(--palette-blue);cursor:pointer}
+        .filter-price-presets{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+        .filter-preset{padding:4px 9px;border:1px solid #dce2e9;border-radius:99px;background:#fff;color:#696b76;font-size:9px;cursor:pointer;transition:background .15s,border-color .15s}.filter-preset.is-active{background:var(--palette-blue);border-color:var(--palette-blue);color:#fff}
+        .filter-brand-list{display:flex;flex-direction:column;gap:8px}
+        .filter-check{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:11px;color:var(--palette-charcoal)}.filter-check input{accent-color:var(--palette-blue);width:13px;height:13px;cursor:pointer}
+        .filter-rating-list{display:flex;flex-direction:column;gap:5px}
+        .filter-rating-btn{text-align:left;padding:6px 10px;border:1px solid #dce2e9;border-radius:6px;background:#fff;color:#696b76;font-size:11px;cursor:pointer;transition:background .15s,border-color .15s}.filter-rating-btn.is-active{background:#fff8ec;border-color:var(--palette-gold);color:var(--palette-charcoal);font-weight:600}
+        .shop-right{min-width:0}
+        .product-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 17px;padding-bottom:72px}.product-grid.is-single{grid-template-columns:minmax(0,280px)}.product-card{min-width:0;background:#fbfaf7;border:1px solid #ebe9e2;border-radius:8px;overflow:hidden;transition:transform .2s,box-shadow .2s}.product-card:hover{transform:translateY(-3px);box-shadow:0 13px 28px #2633260d}
         .product-visual{height:210px;position:relative;display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,#eeede7,#e6e5de)}.product-visual-link{position:absolute;inset:0;display:grid;place-items:center;color:inherit;text-decoration:none}.product-visual-link:focus-visible{outline:2px solid var(--palette-blue);outline-offset:-3px}.product-photo{width:100%;height:100%;object-fit:contain;padding:7px 16px 23px}.product-gallery-selector{position:absolute;z-index:2;bottom:8px;left:50%;transform:translateX(-50%);display:flex;gap:6px;padding:5px 8px;border-radius:99px;background:#ffffffd9}.product-gallery-dot{width:7px;height:7px;padding:0;border:1px solid #7d8792;border-radius:50%;background:#fff}.product-gallery-dot.is-active{border-color:var(--palette-blue);background:var(--palette-blue)}.product-tag{position:absolute;top:12px;left:12px;z-index:2;color:#566454;font-size:8px;letter-spacing:.12em;font-weight:700}.favorite-button{position:absolute;top:8px;right:9px;z-index:2;border:0;background:#fbfaf7d9;border-radius:50%;width:30px;height:30px;color:#536055;font-size:19px}.favorite-button.is-favorite{color:#ba6659}
         .phone-stage{width:100%;height:100%;display:grid;place-items:center;position:relative;perspective:700px}.phone-shadow{position:absolute;width:85px;height:160px;background:#6770631c;filter:blur(20px);transform:translate(17px,24px) rotate(12deg);border-radius:50%}.phone-device{position:relative;width:91px;height:170px;border-radius:18px;padding:4px;background:linear-gradient(135deg,#d9d4c8,var(--phone-color) 45%,#655f56);transform:rotate(-9deg) rotateY(-12deg);box-shadow:7px 9px 13px #27302638, inset 0 0 0 1px #ffffff90}.phone-frame{position:relative;width:100%;height:100%;border-radius:15px;padding:4px;background:#181b1c;overflow:hidden}.phone-screen{position:relative;height:100%;border-radius:12px;overflow:hidden;background:radial-gradient(ellipse at 68% 32%,#faf6e9 0,#e7bfa2 16%,transparent 34%),radial-gradient(ellipse at 30% 67%,#798b77 0,#415044 33%,transparent 56%),linear-gradient(145deg,#bec9b8,#68796a 50%,#28382d)}
         .screen-shine{position:absolute;inset:0;background:linear-gradient(120deg,#ffffff47,transparent 36%,#ffffff0d 62%,transparent)}.screen-time{position:absolute;left:7px;top:10px;color:#ffffffdc;font:600 8px Manrope,sans-serif}.screen-camera{position:absolute;right:5px;top:5px;width:26px;height:9px;border-radius:9px;background:#111719;display:flex;align-items:center;justify-content:space-around}.screen-camera i{width:3px;height:3px;border-radius:50%;background:#364746}
@@ -652,12 +873,12 @@ function App() {
         .empty-state{grid-column:1/-1;text-align:center;padding:65px 10px;color:#737b71}.empty-state h3{font:600 20px Manrope,sans-serif;color:#344a3a}
         .footer{border-top:1px solid #e6e4dc;padding:23px 0 34px;display:flex;justify-content:space-between;color:#788075;font-size:10px}.footer strong{color:#344a3a;font:700 12px Manrope,sans-serif}
         .overlay{position:fixed;inset:0;z-index:10;background:#17201875;display:flex;justify-content:flex-end}.cart-panel{width:min(420px,100%);height:100%;background:#f9f8f4;padding:24px;display:flex;flex-direction:column;box-shadow:-15px 0 50px #0002}.cart-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e8e6df;padding-bottom:16px}.cart-head h2{margin:0;font:600 20px Manrope,sans-serif}.close-button{border:0;background:none;font-size:24px;color:#475347}.cart-items{overflow:auto;flex:1}.cart-item{display:grid;grid-template-columns:65px 1fr auto;gap:12px;align-items:center;padding:16px 0;border-bottom:1px solid #e8e6df}.cart-item .phone-stage,.cart-item .product-stage{height:78px;background:#ecebe5}.cart-item .product-photo-cart{width:65px;height:78px;object-fit:contain;background:#ecebe5}.cart-item .phone-device{transform:scale(.38) rotate(-8deg)}.cart-item .product-stage>*:not(.device-shadow){transform:scale(.42)}.cart-item h3{font-size:11px;margin:0 0 5px}.cart-item p{font-size:10px;color:#6b756a;margin:0}.quantity{display:flex;align-items:center;gap:8px;margin-top:7px}.quantity button{border:1px solid #deded6;background:white;width:22px;height:22px}.cart-item-total{font-size:10px;font-weight:700}.cart-total{border-top:1px solid #e5e3db;padding-top:16px}.cart-total div{display:flex;justify-content:space-between;font-size:13px;font-weight:700}.cart-total p{font-size:9px;color:#81877e}.checkout{width:100%;border:0;background:#344a3a;color:#fff;padding:14px;font-weight:700;font-size:11px}.empty-cart{margin:auto;text-align:center;color:#687267;font-size:12px}.toast{position:fixed;z-index:20;bottom:24px;left:50%;transform:translateX(-50%);background:#344a3a;color:white;padding:12px 18px;box-shadow:0 5px 25px #0002;font-size:11px}
-        @media(max-width:1000px){.app{padding:0 4%}.product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.hero-copy{padding-left:34px}.header{grid-template-columns:1fr minmax(190px,360px) 1fr;gap:15px}}
-        @media(max-width:850px) and (min-width:701px){.header{grid-template-columns:auto minmax(0,1fr) auto;gap:14px}.header-actions{gap:12px}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}.hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:350px}.hero-copy{padding:42px 12px 42px 26px}.hero h1{font-size:clamp(36px,5vw,48px)}.hero-art{min-height:350px}.hero-featured-product{height:330px}.product-detail-layout{gap:26px}.product-detail-image-stage{height:400px}.product-detail-copy h1{font-size:clamp(26px,3.8vw,36px)}}
-        @media(max-width:700px){.app{padding:0 18px}.top-strip{font-size:8px}.header{height:auto;min-height:105px;grid-template-columns:1fr auto;gap:10px;padding:14px 0}.logo{width:140px;height:35px}.search{grid-column:1/-1;grid-row:2;height:38px}.header-actions{gap:15px}.action-label{display:none}.hero{grid-template-columns:1fr;margin:18px 0 33px;min-height:0}.hero:after{left:24px;right:24px}.hero-copy{padding:34px 26px 0}.hero h1{max-width:390px;font-size:clamp(38px,11vw,49px)}.hero p{font-size:11px}.hero-art{min-height:245px}.hero-art:before{width:228px;height:228px;right:calc(50% - 114px);top:8px}.hero-art:after{width:166px;height:166px;right:calc(50% - 83px);top:39px}.hero-featured-product{width:min(100%,360px);height:245px}.section-title{font-size:22px}.section-head{align-items:flex-start}.sort-select{max-width:135px;padding:8px 7px;font-size:9px}.filters{gap:6px;margin-bottom:16px}.filter{padding:7px 11px;font-size:9px}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-bottom:48px}.product-visual{height:170px}.product-copy{padding:11px 9px}.product-copy h3{font-size:11px}.price-row{flex-wrap:wrap;gap:3px}.price-row strong{font-size:12px}.price-row del{font-size:8px}.card-bottom{align-items:flex-end;gap:4px;font-size:8px}.add-button{padding:7px;font-size:8px}.phone-device{transform:scale(.88) rotate(-9deg) rotateY(-12deg)}.footer{gap:12px;align-items:center}.footer span:last-child{text-align:right}}
+        @media(max-width:1000px){.app{padding:0 4%}.hero{margin:0 -4%;padding:0 4%}.product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.header{grid-template-columns:1fr minmax(190px,360px) 1fr;gap:15px}}
+        @media(max-width:850px) and (min-width:701px){.header{grid-template-columns:auto minmax(0,1fr) auto;gap:14px}.header-actions{gap:12px}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}.hero-inner{grid-template-columns:1fr 1fr;min-height:420px}.hero-left{padding:52px 24px 52px 0}.hero-collage{height:380px}.product-detail-layout{gap:26px}.product-detail-image-stage{height:400px}.product-detail-copy h1{font-size:clamp(26px,3.8vw,36px)}}
+        @media(max-width:700px){.app{padding:0 18px}.hero{margin:0 -18px;padding:0 18px}.top-strip{font-size:8px}.header{height:auto;min-height:105px;grid-template-columns:1fr auto;gap:10px;padding:14px 0}.logo{width:140px;height:35px}.search{grid-column:1/-1;grid-row:2;height:38px}.header-actions{gap:15px}.action-label{display:none}.hero-inner{grid-template-columns:1fr;min-height:0}.hero-right{display:none}.hero-left{padding:40px 0 36px}.hero-headline{font-size:clamp(30px,9vw,42px)}.hero-sub{font-size:12px;margin-bottom:24px}.hero-actions{gap:10px}.hero-btn-primary,.hero-btn-secondary{padding:12px 18px;font-size:11px}.hero-trust{gap:8px}.hero-trust span{font-size:9px}.hero-trust-dot{display:none}.section-title{font-size:22px}.section-head{align-items:flex-start}.sort-select{max-width:135px;padding:8px 7px;font-size:9px}.filters{gap:6px;margin-bottom:16px}.filter{padding:7px 11px;font-size:9px}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-bottom:48px}.product-visual{height:170px}.product-copy{padding:11px 9px}.product-copy h3{font-size:11px}.price-row{flex-wrap:wrap;gap:3px}.price-row strong{font-size:12px}.price-row del{font-size:8px}.card-bottom{align-items:flex-end;gap:4px;font-size:8px}.add-button{padding:7px;font-size:8px}.phone-device{transform:scale(.88) rotate(-9deg) rotateY(-12deg)}.footer{gap:12px;align-items:center}.footer span:last-child{text-align:right}}
         @media(max-width:700px){.category-tabs{justify-content:flex-start;flex-wrap:nowrap;overflow-x:visible}.category-tab:not(:first-child){display:none}.category-tab:first-child{width:100%;justify-content:space-between;padding:12px}.category-menu-panel{max-height:calc(100vh - 180px);overflow-y:auto;padding:17px 15px 13px}.category-menu-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.category-menu-products{grid-template-columns:1fr;gap:2px}.category-menu-product strong{max-width:180px}.category-menu-heading h3{font-size:17px}}
         @media(max-width:700px){.product-detail-page{padding:18px 0 48px}.product-detail-layout{grid-template-columns:1fr;gap:22px}.product-detail-image-stage{height:min(78vw,380px)}.product-detail-copy{padding:0}.product-detail-copy h1{font-size:30px}.product-detail-specs div{grid-template-columns:110px 1fr}.product-detail-add{max-width:none}}
-        @media(max-width:370px){.app{padding:0 12px}.product-visual{height:150px}.product-tag{font-size:7px}.card-bottom{flex-direction:column;align-items:flex-start}.add-button{align-self:stretch;justify-content:center}.hero h1{font-size:33px}.category-menu-category{gap:7px;padding:7px 5px}.category-menu-category strong{font-size:9px}}
+        @media(max-width:370px){.app{padding:0 12px}.hero{margin:0 -12px;padding:0 12px}.product-visual{height:150px}.product-tag{font-size:7px}.card-bottom{flex-direction:column;align-items:flex-start}.add-button{align-self:stretch;justify-content:center}.hero-headline{font-size:26px}.hero-btn-primary,.hero-btn-secondary{width:100%}.category-menu-category{gap:7px;padding:7px 5px}.category-menu-category strong{font-size:9px}}
         @media(prefers-reduced-motion:reduce){.category-menu-panel,.category-menu-footer button span{animation:none!important;transition:none!important}}
         :root{--palette-blue:#387FC8;--palette-gold:#F3B552;--palette-charcoal:#393943;color:var(--palette-charcoal);background:#f6f7fa}
         body{background:#f6f7fa;color:var(--palette-charcoal)}
@@ -667,17 +888,24 @@ function App() {
         .category-navigation{border-color:#e1e5eb;background:#f6f7fa}.category-tab{color:#696b76}.category-tab.is-open,.category-tab.is-current{background:#e8f1fb;color:var(--palette-blue)}
         .category-menu-panel{border-color:#dce5ef;background:#fff;box-shadow:0 22px 55px #39394320}.category-menu-nub{border-color:#dce5ef;background:#fff}.category-menu-heading{border-color:#e9edf2}.category-menu-heading span{color:var(--palette-blue)}.category-menu-heading h3{color:var(--palette-charcoal)}.category-menu-heading small,.category-menu-category small,.category-menu-product small{color:#777985}
         .category-menu-category,.category-menu-product{color:var(--palette-charcoal)}.category-menu-category:hover,.category-menu-product:hover{background:#f0f6fc}.category-menu-symbol{background:#fff2dc;color:#393943}.category-menu-index{color:#71727c}.category-menu-product .category-menu-price,.category-menu-footer button{color:var(--palette-blue)}.category-menu-footer{border-color:#e9edf2}
-        .hero{background:linear-gradient(112deg,#eef5fc 0%,#f8f8f7 54%,#fff5e3 100%)}.hero:after{background:#dce6f0}.eyebrow{color:var(--palette-blue)}.hero h1{color:var(--palette-charcoal)}.hero p{color:#686a75}.hero-cta{color:var(--palette-blue);border-color:var(--palette-gold)}.hero-cta:hover{color:#2869a8}.hero-art:before{border-color:#cfe0f0}.hero-art:after{background:radial-gradient(circle,#fff0d5 0%,#e8f1fa 58%,#edf3f9 72%)}
+
         .section-title{color:var(--palette-charcoal)}.section-subtitle{color:#737581}.sort-select{border-color:#dce2e9;background:#fff;color:var(--palette-charcoal)}
         .product-card{background:#fff;border-color:#e2e6ec}.product-visual{background:linear-gradient(145deg,#eff5fb,#f9f6ef)}.product-tag{color:var(--palette-blue)}.favorite-button{background:#fff;color:var(--palette-charcoal)}.favorite-button.is-favorite{background:var(--palette-gold);color:var(--palette-charcoal)}
         .product-meta{color:#696b76}.rating{color:var(--palette-charcoal)}.rating .rating-star{color:var(--palette-gold)}.rating small,.storage{color:#777985}.product-copy h3{color:var(--palette-charcoal)}.price-row strong{color:var(--palette-charcoal)}.discount{color:var(--palette-blue)}.card-bottom{border-color:#e8ebf0;color:#777985}.add-button{background:var(--palette-blue);color:#fff}.add-button:hover{background:#2f6fae}
         .empty-state{color:#6e707b}.empty-state h3{color:var(--palette-charcoal)}
-        .footer{border-color:#dfe3e9;color:#6d6f79}.footer strong{color:var(--palette-charcoal)}
+        .particle-banner{width:calc(100% + 12.2%);margin:0 -6.1%;height:360px;display:block;overflow:hidden;background:#f0f2f5}
+        .particle-banner canvas{display:block;width:100%;height:100%;touch-action:none}
+        .footer{border-top:1px solid #dfe3e9;padding:23px 0 34px;display:flex;justify-content:space-between;align-items:center;color:#6d6f79;font-size:10px}.footer strong{color:var(--palette-charcoal);font:700 12px Manrope,sans-serif}
+        @media(max-width:1000px){.particle-banner{width:calc(100% + 8%);margin:0 -4%}}
+        @media(max-width:700px){.particle-banner{width:calc(100% + 36px);margin:0 -18px;height:240px}.footer{gap:12px}.footer span:last-child{text-align:right}}
+        @media(max-width:370px){.particle-banner{width:calc(100% + 24px);margin:0 -12px;height:160px}}
         .overlay{background:#393943a8}.cart-panel{background:#fff}.cart-head{border-color:#e1e5eb}.cart-head h2,.close-button{color:var(--palette-charcoal)}.cart-item{border-color:#e5e8ed}.cart-item p{color:#6f717b}.quantity button{border-color:#dce2e9;color:var(--palette-charcoal)}.cart-total{border-color:#e1e5eb}.cart-total p{color:#777985}.checkout,.toast{background:var(--palette-blue);color:#fff}.empty-cart{color:#696b76}
         .phone-device .phone-screen,.product-stage .laptop-screen,.product-stage .tablet-screen,.product-stage .display-screen:after{background:radial-gradient(ellipse at 68% 28%,#F3B552 0%,#F3B55255 18%,transparent 38%),radial-gradient(ellipse at 27% 72%,#387FC8 0%,#387FC888 34%,transparent 58%),linear-gradient(140deg,#393943,#393943 56%,#25252e)}
         .watch-face{background:radial-gradient(circle at center,#387FC8 0,#393943 68%);color:#fff}.watch-face i{background:var(--palette-gold)}
         button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--palette-blue);outline-offset:3px}
+        #electronics{margin-top:48px}
         .signin-action{padding:7px 10px;border:1px solid #cfe0f0;background:#fff;color:var(--palette-blue);transition:background .18s,border-color .18s}.signin-action:hover{background:#e8f1fb;border-color:var(--palette-blue)}.signin-action .action-label{display:inline}.signin-icon{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+        .modal-overlay{position:fixed;inset:0;z-index:40;background:#39394380;display:grid;place-items:center;padding:16px}.modal{background:#fff;width:min(400px,100%);padding:32px;box-shadow:0 24px 60px #39394330;animation:modal-in .22s cubic-bezier(.2,.7,.25,1)}.modal h2{margin:0 0 6px;font:600 22px Manrope,sans-serif;color:var(--palette-charcoal);letter-spacing:-.04em}.modal p{margin:0 0 22px;color:#777985;font-size:12px}.modal-field{display:grid;gap:6px;margin-bottom:14px}.modal-field label{font-size:10px;font-weight:600;color:var(--palette-charcoal);letter-spacing:.04em}.modal-field input{height:42px;border:1px solid #dce2e9;padding:0 12px;font-size:13px;color:var(--palette-charcoal);outline:none;transition:border-color .15s}.modal-field input:focus{border-color:var(--palette-blue)}.modal-error{color:#a33c46;font-size:10px;margin:-8px 0 10px}.modal-submit{width:100%;height:44px;border:0;background:var(--palette-blue);color:#fff;font-size:13px;font-weight:700;margin-top:6px;transition:background .18s}.modal-submit:hover{background:#2f6fae}.modal-footer{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:10px;color:#777985}.modal-footer button{border:0;background:none;color:var(--palette-blue);font-size:10px;padding:0}@keyframes modal-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
         .cart-icon{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
         .product-photo{transition:transform .35s ease,filter .35s ease}.product-card:hover .product-photo{transform:scale(1.045);filter:saturate(1.05)}.product-photo.is-previewing{animation:product-preview-frame .45s ease both}@keyframes product-preview-frame{from{opacity:.55;transform:scale(1.02)}to{opacity:1;transform:scale(1)}}@media(prefers-reduced-motion:reduce){.product-photo,.product-card:hover .product-photo{animation:none!important;transition:none!important;transform:none!important;filter:none!important}}
         .product-detail-image-stage.gallery-surface-light{background:#fff}.product-detail-image-stage.gallery-surface-dark{background:#000}.product-detail-image-stage.gallery-surface-light .product-detail-image,.product-detail-image-stage.gallery-surface-dark .product-detail-image{padding:0}
@@ -692,8 +920,7 @@ function App() {
         @media(prefers-reduced-motion:reduce){.product-card,.product-card:hover .product-visual:after,.product-card:hover .product-tag{animation:none!important}.product-card:hover,.product-card:focus-within{transform:none}}
         .search{position:relative;z-index:6}.search-suggestions{position:absolute;top:calc(100% + 9px);left:0;right:0;z-index:30;display:grid;gap:2px;max-height:min(420px,70vh);overflow-y:auto;padding:7px;border:1px solid #dce5ef;background:#fff;box-shadow:0 16px 36px #39394320}.search-suggestion{width:100%;min-width:0;display:flex;align-items:center;gap:10px;padding:8px;border:0;background:transparent;color:var(--palette-charcoal);text-align:left;transition:background .15s}.search-suggestion:hover,.search-suggestion.is-active{background:#f0f6fc}.search-suggestion img{flex:0 0 42px;width:42px;height:42px;object-fit:contain;background:#f3f6fa}.search-suggestion-info{min-width:0;flex:1;display:grid;gap:4px}.search-suggestion-info strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;font-weight:600}.search-suggestion-info small{color:#777985;font-size:8px}.search-suggestion-price{flex:0 0 auto;color:var(--palette-blue);font-size:10px;white-space:nowrap}.search-suggestions-empty{padding:14px;color:#777985;font-size:10px}.search-suggestions-summary{padding:4px 8px 6px;color:#777985;font-size:9px}.search-suggestion-group{display:grid;gap:2px}.search-suggestion-group+.search-suggestion-group{margin-top:4px;padding-top:6px;border-top:1px solid #eef2f6}.search-suggestion-group-label{display:flex;align-items:baseline;justify-content:space-between;padding:4px 8px;color:var(--palette-charcoal);font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}.search-suggestion-group-label small{color:#9a9ca6;font-weight:500;letter-spacing:0;text-transform:none}.search-suggestion-all{justify-content:space-between;color:var(--palette-blue);font-size:10px;font-weight:600}
         .cart-total .slide-pay-wrap{display:block;width:100%;margin-top:16px}.cart-total .slide-pay{width:100%}.cart-total .slide-pay-caption{font-size:10px;font-weight:400}
-        .slide-pay-wrap{margin-top:16px}.slide-pay{--slide-handle-x:0;position:relative;height:56px;padding:4px;border-radius:28px;background:#282c32;display:flex;align-items:center;overflow:hidden;touch-action:pan-y;user-select:none;transition:background .2s}.slide-pay-label{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:600;pointer-events:none;transition:opacity .15s}.slide-pay-handle{position:relative;z-index:1;flex:0 0 48px;width:48px;height:48px;border:0;border-radius:50%;background:#fff;color:#387fc8;display:grid;place-items:center;box-shadow:0 2px 8px #0003;cursor:grab;touch-action:none;transition:transform .18s cubic-bezier(.2,.7,.25,1),background .18s,color .18s}.slide-pay-handle:active{cursor:grabbing}.slide-pay-handle span{font-size:30px;line-height:1;transform:translateY(-2px)}.slide-pay.is-unavailable{background:#a33c46;animation:slide-pay-shake .35s ease-in-out}.slide-pay.is-unavailable .slide-pay-handle{background:#fff;color:#a33c46}.slide-pay-caption{display:flex;justify-content:space-between;margin-top:9px;color:#777985;font-size:10px}.slide-pay-caption strong{color:var(--palette-charcoal);font-size:11px}.slide-pay-announcement{display:block;min-height:0;margin-top:4px;color:#a33c46;font-size:9px;line-height:1.4}.slide-pay-announcement:empty{display:none}@keyframes slide-pay-shake{25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}@media(prefers-reduced-motion:reduce){.slide-pay,.slide-pay-handle,.slide-pay-label{transition:none!important}.slide-pay.is-unavailable{animation:none!important}}
-      `}</style>
+        .slide-pay-wrap{margin-top:16px}.slide-pay{--slide-handle-x:0;position:relative;height:56px;padding:4px;border-radius:28px;background:#282c32;display:flex;align-items:center;overflow:hidden;touch-action:pan-y;user-select:none;transition:background .2s}.slide-pay-label{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:600;pointer-events:none;transition:opacity .15s}.slide-pay-handle{position:relative;z-index:1;flex:0 0 48px;width:48px;height:48px;border:0;border-radius:50%;background:#fff;color:#387fc8;display:grid;place-items:center;box-shadow:0 2px 8px #0003;cursor:grab;touch-action:none;transition:transform .18s cubic-bezier(.2,.7,.25,1),background .18s,color .18s}.slide-pay-handle:active{cursor:grabbing}.slide-pay-handle span{font-size:30px;line-height:1;transform:translateY(-2px)}.slide-pay.is-unavailable{background:#a33c46;animation:slide-pay-shake .35s ease-in-out}.slide-pay.is-unavailable .slide-pay-handle{background:#fff;color:#a33c46}.slide-pay-caption{display:flex;justify-content:space-between;margin-top:9px;color:#777985;font-size:10px}.slide-pay-caption strong{color:var(--palette-charcoal);font-size:11px}.slide-pay-announcement{display:block;min-height:0;margin-top:4px;color:#a33c46;font-size:9px;line-height:1.4}.slide-pay-announcement:empty{display:none}@keyframes slide-pay-shake{25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}@media(prefers-reduced-motion:reduce){.slide-pay,.slide-pay-handle,.slide-pay-label{transition:none!important}.slide-pay.is-unavailable{animation:none!important}}\r\n        .co-overlay{position:fixed;inset:0;z-index:50;background:#39394380;display:grid;place-items:center;padding:16px}\r\n        .co-page{background:#fff;width:min(900px,100%);max-height:90vh;display:flex;flex-direction:column;box-shadow:0 24px 60px #39394330;animation:modal-in .22s cubic-bezier(.2,.7,.25,1)}\r\n        .co-page-wrap{width:100%}.co-page-full{width:100%;max-width:960px;margin:0 auto;max-height:none;box-shadow:none;animation:none}\r\n        .co-header{display:flex;align-items:center;gap:12px;padding:18px 24px;border-bottom:1px solid #e1e5eb;flex-shrink:0}\r\n        .co-header h2{flex:1;margin:0;font:600 18px Manrope,sans-serif;color:var(--palette-charcoal);letter-spacing:-.04em;text-align:center}\r\n        .co-back,.co-close{border:0;background:none;color:var(--palette-charcoal);font-size:20px;width:32px;height:32px;display:grid;place-items:center;cursor:pointer;border-radius:4px;transition:background .15s}.co-back:hover,.co-close:hover{background:#f0f6fc}\r\n        .co-body{overflow-y:auto;flex:1;padding:24px}\r\n        .co-layout{display:grid;grid-template-columns:1fr 340px;gap:28px;align-items:start}\r\n        .co-section-title{margin:0 0 14px;font:700 11px Manrope,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#777985}\r\n        .co-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}\r\n        .co-field{display:grid;gap:5px;margin-bottom:14px}\r\n        .co-field label{font-size:10px;font-weight:600;color:var(--palette-charcoal);letter-spacing:.04em}\r\n        .co-field input{height:42px;border:1px solid #dce2e9;padding:0 12px;font-size:13px;color:var(--palette-charcoal);outline:none;transition:border-color .15s}.co-field input:focus{border-color:var(--palette-blue)}\r\n        .co-error{color:#a33c46;font-size:10px}\r\n        .co-delivery-info{display:flex;align-items:center;gap:12px;padding:12px;background:#f0f6fc;margin-top:6px}\r\n        .co-delivery-icon{font-size:22px}\r\n        .co-delivery-info div{display:flex;flex-direction:column;gap:3px;font-size:11px}.co-delivery-info strong{color:var(--palette-charcoal)}.co-delivery-info span{color:#777985}\r\n        .co-summary{background:#f6f7fa;padding:18px;border:1px solid #e1e5eb}\r\n        .co-summary-item{display:grid;grid-template-columns:48px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #e8ebf0}\r\n        .co-summary-item img{width:48px;height:48px;object-fit:contain;background:#fff;border:1px solid #e1e5eb}\r\n        .co-summary-item div{display:flex;flex-direction:column;gap:3px}.co-summary-item span{font-size:11px;color:var(--palette-charcoal);font-weight:600}.co-summary-item small{font-size:10px;color:#777985}\r\n        .co-summary-item strong{font-size:11px;color:var(--palette-charcoal)}\r\n        .co-summary-total{margin-top:12px;display:flex;flex-direction:column;gap:7px;padding-top:12px;border-top:1px solid #e1e5eb}\r\n        .co-summary-total div{display:flex;justify-content:space-between;font-size:11px;color:#777985}\r\n        .co-free{color:#2a7a4b;font-weight:700}\r\n        .co-grand{font-size:13px!important;font-weight:700;color:var(--palette-charcoal)!important}\r\n        .co-btn{width:100%;margin-top:16px;height:46px;border:0;background:var(--palette-blue);color:#fff;font-size:13px;font-weight:700;cursor:pointer;transition:background .18s}.co-btn:hover{background:#2f6fae}\r\n        .co-confirm{display:grid;grid-template-columns:1fr 340px;gap:28px;align-items:start}\r\n        .co-confirm-address{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--palette-charcoal)}.co-confirm-address p{margin:0}.co-confirm-address p:nth-child(2){font-weight:700;font-size:15px}\r\n        .co-disclaimer{margin:8px 0 0;font-size:9px;color:#a0a3ad;text-align:center}\r\n        @media(max-width:700px){.co-layout,.co-confirm{grid-template-columns:1fr}.co-row{grid-template-columns:1fr}.co-page{max-height:100vh;width:100%}.co-overlay{padding:0}}\r\n      `}</style>
       <div className="app" onClick={(event) => {
         if (event.target instanceof Element && !event.target.closest(".category-navigation")) {
           setOpenCategoryMenu(null);
@@ -790,10 +1017,17 @@ function App() {
           </div>
           <div className="header-actions">
             <button className="action" onClick={toggleFavoritesView} aria-label={showFavorites ? "Show all electronics" : "Show favorites"} aria-pressed={showFavorites}><span className="action-icon">{showFavorites ? "♥" : "♡"}</span><span className="action-label">{showFavorites ? "All electronics" : "Favorites"}</span>{favorites.length > 0 && <span className="count">{favorites.length}</span>}</button>
-            <button className="action signin-action" type="button" aria-label="Sign in" onClick={() => { setToast("Sign-in isn't connected yet"); window.setTimeout(() => setToast(""), 2200); }}>
-              <svg className="signin-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5" /><path d="M5 20c.7-3.5 3.2-5.3 7-5.3s6.3 1.8 7 5.3" /></svg>
-              <span className="action-label">Sign in</span>
-            </button>
+            {user ? (
+              <button className="action signin-action" type="button" aria-label="Sign out" onClick={() => { setUser(null); setToast("Signed out"); window.setTimeout(() => setToast(""), 2000); }}>
+                <svg className="signin-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5" /><path d="M5 20c.7-3.5 3.2-5.3 7-5.3s6.3 1.8 7 5.3" /></svg>
+                <span className="action-label">{user.name.split(" ")[0]}</span>
+              </button>
+            ) : (
+              <button className="action signin-action" type="button" aria-label="Sign in" onClick={() => setSignInOpen(true)}>
+                <svg className="signin-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5" /><path d="M5 20c.7-3.5 3.2-5.3 7-5.3s6.3 1.8 7 5.3" /></svg>
+                <span className="action-label">Sign in</span>
+              </button>
+            )}
             <button className="action" onClick={() => setCartOpen(true)} aria-label={`Open cart${cartCount > 0 ? `, ${cartCount} items` : ""}`}><svg className="cart-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 10.1a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 1.9-1.4L21 8H6" /><circle cx="10" cy="20" r="1" /><circle cx="18" cy="20" r="1" /></svg><span className="action-label">Cart</span>{cartCount > 0 && <span className="count">{cartCount}</span>}</button>
           </div>
         </header>
@@ -864,7 +1098,9 @@ function App() {
           )}
         </nav>
 
-        {isProductPage ? (
+        {isCheckoutPage ? (
+          <CheckoutPage isPage cart={cart} cartTotal={cartTotal} onClose={closeCheckout} onConfirm={() => { closeCheckout(); setCartOpen(false); setCart([]); setToast("Order placed! Thank you for shopping with BuyMart."); window.setTimeout(() => setToast(""), 3500); }} />
+        ) : isProductPage ? (
           routeProduct ? (
             <ProductDetailsPage product={routeProduct} onAdd={addToCart} />
           ) : (
@@ -872,31 +1108,117 @@ function App() {
           )
         ) : (
           <>
-            <section className="hero">
-              <div className="hero-copy"><span className="eyebrow">THE GOOD TECH EDIT · 2026</span><h1>Thoughtful tech. Everyday magic.</h1><p>Good design, useful details, and a little joy in every upgrade. Find the right tech for how you work, play, and unwind.</p><button className="hero-cta" onClick={() => document.getElementById("electronics")?.scrollIntoView({ behavior: "smooth" })}>Explore the collection <span aria-hidden="true">→</span></button></div>
-              <div className="hero-art">
-                <div className="hero-featured-product"><img className="hero-collage" src={heroElectronicsImage} alt="Laptop, gaming console, headphones, earbuds, and smartphone" /></div>
+            <section
+              className="hero"
+              aria-label="Featured deals"
+              onMouseMove={(e) => {
+                const rect = e.currentTarget.getBoundingClientRect();
+                heroDotsRef.current?.setMouse(e.clientX - rect.left, e.clientY - rect.top);
+              }}
+              onMouseLeave={() => heroDotsRef.current?.clearMouse()}
+            >
+              <HeroDots ref={heroDotsRef} />
+              <div className="hero-glow hero-glow-1" aria-hidden="true" />
+              <div className="hero-glow hero-glow-2" aria-hidden="true" />
+              <div className="hero-inner">
+                <div className="hero-left">
+                  <div className="hero-deal-badge"><span aria-hidden="true">⚡</span> YEAR-END TECH BLOWOUT | UP TO 50% OFF</div>
+                  <h1 className="hero-headline">
+                    Next-Gen Tech.<br />
+                    <span className="hero-highlight">Right at Your Doorstep.</span>
+                  </h1>
+                  <p className="hero-sub">Explore top-tier electronics, smart home gadgets, laptops, smartphones, and audio gear. Certified warranty, fast 2-day delivery, and zero-interest financing.</p>
+                  <div className="hero-actions">
+                    <button className="hero-btn-primary" onClick={() => document.getElementById("electronics")?.scrollIntoView({ behavior: "smooth" })}>Shop All Deals <span aria-hidden="true">→</span></button>
+                    <button className="hero-btn-secondary" onClick={() => { setOpenCategoryMenu("All electronics"); document.querySelector(".category-navigation")?.scrollIntoView({ behavior: "smooth" }); }}>Explore Categories</button>
+                  </div>
+                  <div className="hero-trust">
+                    <span><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" stroke="currentColor" strokeWidth="1.4" fill="none"/><path d="M5 8.5l2 2 4-4" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round"/></svg>Free 2-Day Shipping</span>
+                    <span className="hero-trust-dot" aria-hidden="true">•</span>
+                    <span><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" stroke="currentColor" strokeWidth="1.4" fill="none"/><path d="M5 8.5l2 2 4-4" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round"/></svg>1-Year Official Warranty</span>
+                    <span className="hero-trust-dot" aria-hidden="true">•</span>
+                    <span><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" stroke="currentColor" strokeWidth="1.4" fill="none"/><path d="M5 8.5l2 2 4-4" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round"/></svg>30-Day Easy Returns</span>
+                  </div>
+                </div>
+                <div className="hero-right" aria-hidden="true">
+                  <img className="hero-collage" src={heroElectronicsImage} alt="" />
+                </div>
               </div>
             </section>
             <main id="electronics">
               <div className="section-head"><div><h2 className="section-title">{showFavorites ? "Your favorites" : "Find your next favorite"}</h2><p className="section-subtitle">{shownProducts.length} electronics picks across {categories.length - 1} categories · Prices in Indian rupees</p></div><select className="sort-select" aria-label="Sort electronics" value={sort} onChange={(event) => setSort(event.target.value)}><option value="featured">Sort: Featured</option><option value="price-low">Price: Low to high</option><option value="price-high">Price: High to low</option><option value="rating">Top rated</option></select></div>
-              <div className={`product-grid${shownProducts.length === 1 ? " is-single" : ""}`}>
-                {shownProducts.length
-                  ? shownProducts.map((product, index) => <ProductCard key={product.id} index={index} product={product} favorite={favorites.includes(product.id)} onFavorite={toggleFavorite} onAdd={addToCart} />)
-                  : <div className="empty-state"><h3>{showFavorites && !favorites.length ? "No favorites just yet" : "No electronics found"}</h3><p>{showFavorites && !favorites.length ? "Tap the heart on an item to save it here." : "Try another search or choose a different category."}</p>{showFavorites && <button className="hero-cta" onClick={() => setShowFavorites(false)}>Browse all electronics</button>}</div>}
+              <div className="shop-layout">
+                <aside className="filter-sidebar" aria-label="Filter products">
+                  <div className="filter-sidebar-head">
+                    <span>Filters</span>
+                    {hasActiveFilters && <button className="filter-clear" onClick={clearFilters}>Clear all</button>}
+                  </div>
+
+                  <div className="filter-group">
+                    <div className="filter-group-title">Price range</div>
+                    <div className="filter-price-labels"><span>₹0</span><span>{formatPrice(filterMaxPrice)}</span></div>
+                    <input
+                      type="range" min={0} max={180000} step={5000}
+                      value={filterMaxPrice}
+                      onChange={(e) => setFilterMaxPrice(Number(e.target.value))}
+                      className="filter-range"
+                      aria-label="Maximum price"
+                    />
+                    <div className="filter-price-presets">
+                      {[25000, 50000, 100000, 180000].map((p) => (
+                        <button key={p} className={`filter-preset${filterMaxPrice === p ? " is-active" : ""}`} onClick={() => setFilterMaxPrice(p)}>Under {formatPrice(p)}</button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="filter-group">
+                    <div className="filter-group-title">Brand</div>
+                    <div className="filter-brand-list">
+                      {allBrands.map((brand) => (
+                        <label key={brand} className="filter-check">
+                          <input type="checkbox" checked={filterBrands.includes(brand)} onChange={() => toggleBrand(brand)} />
+                          <span>{brand}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="filter-group">
+                    <div className="filter-group-title">Min. rating</div>
+                    <div className="filter-rating-list">
+                      {[0, 4.5, 4.6, 4.7, 4.8].map((r) => (
+                        <button key={r} className={`filter-rating-btn${filterMinRating === r ? " is-active" : ""}`} onClick={() => setFilterMinRating(r)}>
+                          {r === 0 ? "All ratings" : `★ ${r}+`}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </aside>
+
+                <div className="shop-right">
+                  <div className={`product-grid${shownProducts.length === 1 ? " is-single" : ""}`}>
+                    {shownProducts.length
+                      ? shownProducts.map((product, index) => <ProductCard key={product.id} index={index} product={product} favorite={favorites.includes(product.id)} onFavorite={toggleFavorite} onAdd={addToCart} />)
+                      : <div className="empty-state"><h3>{showFavorites && !favorites.length ? "No favorites just yet" : "No electronics found"}</h3><p>{showFavorites && !favorites.length ? "Tap the heart on an item to save it here." : "Try another search or choose a different category."}</p>{showFavorites && <button className="hero-cta" onClick={() => setShowFavorites(false)}>Browse all electronics</button>}</div>}
+                  </div>
+                </div>
               </div>
             </main>
           </>
         )}
+        <div className="particle-banner" aria-hidden="true">
+          <FooterParticles />
+        </div>
         <footer className="footer"><strong>BuyMart</strong><span>Good tech. Better everyday.</span><span>© 2026 BuyMart</span></footer>
       </div>
 
       {cartOpen && <div className="overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) setCartOpen(false); }}><aside className="cart-panel" aria-label="Shopping cart">
         <div className="cart-head"><h2>Your cart <span>({cartCount})</span></h2><button className="close-button" onClick={() => setCartOpen(false)} aria-label="Close cart">×</button></div>
         {cart.length
-          ? <><div className="cart-items">{cart.map((item) => <div className="cart-item" key={item.id}><ProductIllustration product={item} /><div><h3>{item.name}</h3><p>{formatPrice(item.price)}</p><div className="quantity"><button onClick={() => changeQuantity(item.id, -1)} aria-label={`Remove one ${item.name}`}>−</button><span>{item.quantity}</span><button onClick={() => changeQuantity(item.id, 1)} aria-label={`Add one ${item.name}`}>+</button></div></div><span className="cart-item-total">{formatPrice(item.price * item.quantity)}</span></div>)}</div><div className="cart-total"><div><span>Subtotal</span><span>{formatPrice(cartTotal)}</span></div><p>Shipping and taxes calculated at checkout.</p><SlideToPay amount={cartTotal} onConfirm={() => { setToast("Online payment is not connected yet. No charge was made."); window.setTimeout(() => setToast(""), 3000); }} /></div></>
+          ? <><div className="cart-items">{cart.map((item) => <div className="cart-item" key={item.id}><ProductIllustration product={item} /><div><h3>{item.name}</h3><p>{formatPrice(item.price)}</p><div className="quantity"><button onClick={() => changeQuantity(item.id, -1)} aria-label={`Remove one ${item.name}`}>−</button><span>{item.quantity}</span><button onClick={() => changeQuantity(item.id, 1)} aria-label={`Add one ${item.name}`}>+</button></div></div><span className="cart-item-total">{formatPrice(item.price * item.quantity)}</span></div>)}</div><div className="cart-total"><div><span>Subtotal</span><span>{formatPrice(cartTotal)}</span></div><p>Shipping and taxes calculated at checkout.</p><SlideToPay amount={cartTotal} onConfirm={() => { setCartOpen(false); openCheckout(); }} /></div></>
           : <p className="empty-cart">Your cart is waiting for something smart.</p>}
       </aside></div>}
+      {signInOpen && <SignInModal onClose={() => setSignInOpen(false)} onSignIn={(userData) => { setUser(userData); setSignInOpen(false); setToast(`Welcome, ${userData.name}!`); window.setTimeout(() => setToast(""), 2200); }} />}
       {toast && <div className="toast" role="status">{toast}</div>}
     </>
   );
