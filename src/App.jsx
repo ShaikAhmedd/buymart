@@ -634,6 +634,20 @@ function App() {
     if (sort === "rating") result = [...result].sort((a, b) => Number(b.rating) - Number(a.rating));
     return result;
   }, [favorites, query, selectedCategory, showFavorites, sort, filterBrands, filterMaxPrice, filterMinRating]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 9;
+
+  // Reset page when filters, query, category, sort or favorites change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [favorites, query, selectedCategory, showFavorites, sort, filterBrands, filterMaxPrice, filterMinRating]);
+
+  const totalPages = Math.ceil(shownProducts.length / itemsPerPage) || 1;
+  const paginatedProducts = useMemo(() => {
+    const start = (currentPage - 1) * itemsPerPage;
+    return shownProducts.slice(start, start + itemsPerPage);
+  }, [shownProducts, currentPage]);
+
 
   const searchSuggestions = useMemo(() => {
     const searchTerm = query.trim().toLowerCase();
@@ -873,6 +887,13 @@ function App() {
         .empty-state{grid-column:1/-1;text-align:center;padding:65px 10px;color:#737b71}.empty-state h3{font:600 20px Manrope,sans-serif;color:#344a3a}
         .footer{border-top:1px solid #e6e4dc;padding:23px 0 34px;display:flex;justify-content:space-between;color:#788075;font-size:10px}.footer strong{color:#344a3a;font:700 12px Manrope,sans-serif}
         .overlay{position:fixed;inset:0;z-index:10;background:#17201875;display:flex;justify-content:flex-end}.cart-panel{width:min(420px,100%);height:100%;background:#f9f8f4;padding:24px;display:flex;flex-direction:column;box-shadow:-15px 0 50px #0002}.cart-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e8e6df;padding-bottom:16px}.cart-head h2{margin:0;font:600 20px Manrope,sans-serif}.close-button{border:0;background:none;font-size:24px;color:#475347}.cart-items{overflow:auto;flex:1}.cart-item{display:grid;grid-template-columns:65px 1fr auto;gap:12px;align-items:center;padding:16px 0;border-bottom:1px solid #e8e6df}.cart-item .phone-stage,.cart-item .product-stage{height:78px;background:#ecebe5}.cart-item .product-photo-cart{width:65px;height:78px;object-fit:contain;background:#ecebe5}.cart-item .phone-device{transform:scale(.38) rotate(-8deg)}.cart-item .product-stage>*:not(.device-shadow){transform:scale(.42)}.cart-item h3{font-size:11px;margin:0 0 5px}.cart-item p{font-size:10px;color:#6b756a;margin:0}.quantity{display:flex;align-items:center;gap:8px;margin-top:7px}.quantity button{border:1px solid #deded6;background:white;width:22px;height:22px}.cart-item-total{font-size:10px;font-weight:700}.cart-total{border-top:1px solid #e5e3db;padding-top:16px}.cart-total div{display:flex;justify-content:space-between;font-size:13px;font-weight:700}.cart-total p{font-size:9px;color:#81877e}.checkout{width:100%;border:0;background:#344a3a;color:#fff;padding:14px;font-weight:700;font-size:11px}.empty-cart{margin:auto;text-align:center;color:#687267;font-size:12px}.toast{position:fixed;z-index:20;bottom:24px;left:50%;transform:translateX(-50%);background:#344a3a;color:white;padding:12px 18px;box-shadow:0 5px 25px #0002;font-size:11px}
+        .pagination{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:24px;padding-bottom:48px}
+        .pagination-btn{min-width:36px;height:36px;padding:0 12px;border:1px solid #dce2e9;background:#fff;color:var(--palette-charcoal);font-size:11px;font-weight:600;border-radius:6px;display:grid;place-items:center;transition:background .15s,border-color .15s,color .15s}
+        .pagination-btn:hover:not(:disabled){background:#f0f6fc;border-color:var(--palette-blue);color:var(--palette-blue)}
+        .pagination-btn.is-active{background:var(--palette-blue);border-color:var(--palette-blue);color:#fff}
+        .pagination-btn:disabled{opacity:.4;cursor:not-allowed}
+        .pagination-info{font-size:11px;color:#777985;margin-right:8px}
+
         @media(max-width:1000px){.app{padding:0 4%}.hero{margin:0 -4%;padding:0 4%}.product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.header{grid-template-columns:1fr minmax(190px,360px) 1fr;gap:15px}}
         @media(max-width:850px) and (min-width:701px){.header{grid-template-columns:auto minmax(0,1fr) auto;gap:14px}.header-actions{gap:12px}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}.hero-inner{grid-template-columns:1fr 1fr;min-height:420px}.hero-left{padding:52px 24px 52px 0}.hero-collage{height:380px}.product-detail-layout{gap:26px}.product-detail-image-stage{height:400px}.product-detail-copy h1{font-size:clamp(26px,3.8vw,36px)}}
         @media(max-width:700px){.app{padding:0 18px}.hero{margin:0 -18px;padding:0 18px}.top-strip{font-size:8px}.header{height:auto;min-height:105px;grid-template-columns:1fr auto;gap:10px;padding:14px 0}.logo{width:140px;height:35px}.search{grid-column:1/-1;grid-row:2;height:38px}.header-actions{gap:15px}.action-label{display:none}.hero-inner{grid-template-columns:1fr;min-height:0}.hero-right{display:none}.hero-left{padding:40px 0 36px}.hero-headline{font-size:clamp(30px,9vw,42px)}.hero-sub{font-size:12px;margin-bottom:24px}.hero-actions{gap:10px}.hero-btn-primary,.hero-btn-secondary{padding:12px 18px;font-size:11px}.hero-trust{gap:8px}.hero-trust span{font-size:9px}.hero-trust-dot{display:none}.section-title{font-size:22px}.section-head{align-items:flex-start}.sort-select{max-width:135px;padding:8px 7px;font-size:9px}.filters{gap:6px;margin-bottom:16px}.filter{padding:7px 11px;font-size:9px}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-bottom:48px}.product-visual{height:170px}.product-copy{padding:11px 9px}.product-copy h3{font-size:11px}.price-row{flex-wrap:wrap;gap:3px}.price-row strong{font-size:12px}.price-row del{font-size:8px}.card-bottom{align-items:flex-end;gap:4px;font-size:8px}.add-button{padding:7px;font-size:8px}.phone-device{transform:scale(.88) rotate(-9deg) rotateY(-12deg)}.footer{gap:12px;align-items:center}.footer span:last-child{text-align:right}}
@@ -1200,6 +1221,57 @@ function App() {
                     {shownProducts.length
                       ? shownProducts.map((product, index) => <ProductCard key={product.id} index={index} product={product} favorite={favorites.includes(product.id)} onFavorite={toggleFavorite} onAdd={addToCart} />)
                       : <div className="empty-state"><h3>{showFavorites && !favorites.length ? "No favorites just yet" : "No electronics found"}</h3><p>{showFavorites && !favorites.length ? "Tap the heart on an item to save it here." : "Try another search or choose a different category."}</p>{showFavorites && <button className="hero-cta" onClick={() => setShowFavorites(false)}>Browse all electronics</button>}</div>}
+                  </div>
+                  <div className="shop-right">
+                    <div className={`product-grid${paginatedProducts.length === 1 ? " is-single" : ""}`}>
+                      {paginatedProducts.length
+                        ? paginatedProducts.map((product, index) => <ProductCard key={product.id} index={index} product={product} favorite={favorites.includes(product.id)} onFavorite={toggleFavorite} onAdd={addToCart} />)
+                        : <div className="empty-state"><h3>{showFavorites && !favorites.length ? "No favorites just yet" : "No electronics found"}</h3><p>{showFavorites && !favorites.length ? "Tap the heart on an item to save it here." : "Try another search or choose a different category."}</p>{showFavorites && <button className="hero-cta" onClick={() => setShowFavorites(false)}>Browse all electronics</button>}</div>}
+                    </div>
+
+                    {totalPages > 1 && (
+                      <nav className="pagination" aria-label="Product pagination">
+                        <button
+                          type="button"
+                          className="pagination-btn"
+                          disabled={currentPage === 1}
+                          onClick={() => {
+                            setCurrentPage((p) => Math.max(p - 1, 1));
+                            document.getElementById("electronics")?.scrollIntoView({ behavior: "smooth" });
+                          }}
+                          aria-label="Previous page"
+                        >
+                          ‹ Prev
+                        </button>
+                        {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                          <button
+                            key={page}
+                            type="button"
+                            className={`pagination-btn${currentPage === page ? " is-active" : ""}`}
+                            onClick={() => {
+                              setCurrentPage(page);
+                              document.getElementById("electronics")?.scrollIntoView({ behavior: "smooth" });
+                            }}
+                            aria-current={currentPage === page ? "page" : undefined}
+                            aria-label={`Page ${page}`}
+                          >
+                            {page}
+                          </button>
+                        ))}
+                        <button
+                          type="button"
+                          className="pagination-btn"
+                          disabled={currentPage === totalPages}
+                          onClick={() => {
+                            setCurrentPage((p) => Math.min(p + 1, totalPages));
+                            document.getElementById("electronics")?.scrollIntoView({ behavior: "smooth" });
+                          }}
+                          aria-label="Next page"
+                        >
+                          Next ›
+                        </button>
+                      </nav>
+                    )}
                   </div>
                 </div>
               </div>
