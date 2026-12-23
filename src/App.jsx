@@ -635,7 +635,7 @@ function App() {
     return result;
   }, [favorites, query, selectedCategory, showFavorites, sort, filterBrands, filterMaxPrice, filterMinRating]);
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 9;
+  const itemsPerPage = 6;
 
   // Reset page when filters, query, category, sort or favorites change
   useEffect(() => {
@@ -647,6 +647,10 @@ function App() {
     const start = (currentPage - 1) * itemsPerPage;
     return shownProducts.slice(start, start + itemsPerPage);
   }, [shownProducts, currentPage]);
+
+  useEffect(() => {
+    if (currentPage > totalPages) setCurrentPage(totalPages);
+  }, [currentPage, totalPages]);
 
 
   const searchSuggestions = useMemo(() => {
@@ -1217,17 +1221,11 @@ function App() {
                 </aside>
 
                 <div className="shop-right">
-                  <div className={`product-grid${shownProducts.length === 1 ? " is-single" : ""}`}>
-                    {shownProducts.length
-                      ? shownProducts.map((product, index) => <ProductCard key={product.id} index={index} product={product} favorite={favorites.includes(product.id)} onFavorite={toggleFavorite} onAdd={addToCart} />)
+                  <div className={`product-grid${paginatedProducts.length === 1 ? " is-single" : ""}`}>
+                    {paginatedProducts.length
+                      ? paginatedProducts.map((product, index) => <ProductCard key={product.id} index={index} product={product} favorite={favorites.includes(product.id)} onFavorite={toggleFavorite} onAdd={addToCart} />)
                       : <div className="empty-state"><h3>{showFavorites && !favorites.length ? "No favorites just yet" : "No electronics found"}</h3><p>{showFavorites && !favorites.length ? "Tap the heart on an item to save it here." : "Try another search or choose a different category."}</p>{showFavorites && <button className="hero-cta" onClick={() => setShowFavorites(false)}>Browse all electronics</button>}</div>}
                   </div>
-                  <div className="shop-right">
-                    <div className={`product-grid${paginatedProducts.length === 1 ? " is-single" : ""}`}>
-                      {paginatedProducts.length
-                        ? paginatedProducts.map((product, index) => <ProductCard key={product.id} index={index} product={product} favorite={favorites.includes(product.id)} onFavorite={toggleFavorite} onAdd={addToCart} />)
-                        : <div className="empty-state"><h3>{showFavorites && !favorites.length ? "No favorites just yet" : "No electronics found"}</h3><p>{showFavorites && !favorites.length ? "Tap the heart on an item to save it here." : "Try another search or choose a different category."}</p>{showFavorites && <button className="hero-cta" onClick={() => setShowFavorites(false)}>Browse all electronics</button>}</div>}
-                    </div>
 
                     {totalPages > 1 && (
                       <nav className="pagination" aria-label="Product pagination">
@@ -1274,8 +1272,7 @@ function App() {
                     )}
                   </div>
                 </div>
-              </div>
-            </main>
+              </main>
           </>
         )}
         <div className="particle-banner" aria-hidden="true">
