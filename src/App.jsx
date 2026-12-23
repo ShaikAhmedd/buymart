@@ -454,10 +454,23 @@ function CheckoutPage({ cart, cartTotal, onClose, onConfirm, isPage = false }) {
   const [step, setStep] = useState("details"); // details | confirm | success
   const [form, setForm] = useState({ name: "", email: "", phone: "", address: "", city: "", pincode: "", state: "" });
   const [errors, setErrors] = useState({});
-  const confettiRef = useRef(null);
+  const [confettiKey, setConfettiKey] = useState(0);
+  const onConfirmRef = useRef(onConfirm);
+  onConfirmRef.current = onConfirm;
   const delivery = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" });
   const discount = Math.round(cartTotal * 0.05);
   const finalTotal = cartTotal - discount;
+
+  function handlePlaceOrder() {
+    setConfettiKey((k) => k + 1);
+    setStep("success");
+  }
+
+  useEffect(() => {
+    if (step !== "success") return;
+    const timer = window.setTimeout(() => { onConfirmRef.current(); }, 2400);
+    return () => window.clearTimeout(timer);
+  }, [step]);
 
   function validate() {
     const e = {};
@@ -529,12 +542,12 @@ function CheckoutPage({ cart, cartTotal, onClose, onConfirm, isPage = false }) {
                 <button className="co-btn" onClick={() => { if (validate()) setStep("confirm"); }}>Review order →</button>
               </div>
             </div>
-          ) : (
+          ) : step === "confirm" ? (
             <div className="co-confirm">
               <div className="co-confirm-address">
                 <p className="co-section-title">Delivering to</p>
                 <p>{form.name}</p>
-                <p>{form.address}, {form.city} — {form.pincode}</p>
+                <p>{form.address}, {form.city} - {form.pincode}</p>
                 <p>{form.state}</p>
                 <p>{form.phone} · {form.email}</p>
                 <div className="co-delivery-info">
@@ -556,8 +569,26 @@ function CheckoutPage({ cart, cartTotal, onClose, onConfirm, isPage = false }) {
                   <div><span>Delivery</span><span className="co-free">FREE</span></div>
                   <div className="co-grand"><span>Total</span><span>₹{cartTotal.toLocaleString("en-IN")}</span></div>
                 </div>
-                <button className="co-btn" onClick={onConfirm}>Place order</button>
+                <button className="co-btn" onClick={handlePlaceOrder}>Place order</button>
                 <p className="co-disclaimer">This is a demo. No real payment will be charged.</p>
+              </div>
+            </div>
+          ) : (
+            <div className="co-success" role="status" aria-live="polite">
+              <div className="co-success-card">
+                <div className="co-success-icon" aria-hidden="true">✓</div>
+                <p className="co-success-kicker">ORDER CONFIRMED</p>
+                <h2>Thanks for your order, {form.name.split(" ")[0] || "there"}!</h2>
+                <p className="co-success-sub">We’re getting your BuyMart goodies ready.</p>
+                <div className="co-success-order">
+                  <span>Delivery by</span>
+                  <strong>{delivery}</strong>
+                </div>
+                <div className="co-success-order">
+                  <span>Total paid (demo)</span>
+                  <strong>₹{cartTotal.toLocaleString("en-IN")}</strong>
+                </div>
+                <button className="co-btn co-success-btn" onClick={onConfirm}>Continue shopping</button>
               </div>
             </div>
           )}
@@ -1114,6 +1145,23 @@ function App() {
         :root[data-theme="dark"] .slide-pay-track{background:#263044;border-color:var(--border)}
         :root[data-theme="dark"] .slide-pay-label{color:var(--text-muted)}
         :root[data-theme="dark"] .confirm-tick circle{fill:#2f855a}
+
+        .co-success{display:grid;place-items:center;min-height:320px;padding:24px 0}
+        .co-success-card{width:min(520px,100%);margin:0 auto;text-align:center;padding:28px 22px;border:1px solid #e1e5eb;border-radius:14px;background:#fff;box-shadow:0 10px 30px #39394310}
+        .co-success-icon{width:54px;height:54px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:#e8f7ef;color:#2f855a;font-size:28px;font-weight:700}
+        .co-success-kicker{margin:0 0 8px;font-size:10px;font-weight:800;letter-spacing:.14em;color:var(--palette-blue)}
+        .co-success h2{margin:0 0 10px;font:700 28px/1.2 Manrope,sans-serif;color:var(--palette-charcoal)}
+        .co-success-sub{margin:0 0 18px;color:#6f717b;font-size:13px}
+        .co-success-order{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid #eceff3;font-size:12px;color:#6f717b;text-align:left}
+        .co-success-order strong{color:var(--palette-charcoal)}
+        .co-success-btn{margin-top:18px}
+        :root[data-theme="dark"] .co-success-card{background:var(--surface-alt);border-color:var(--border);box-shadow:none}
+        :root[data-theme="dark"] .co-success h2{color:var(--text)}
+        :root[data-theme="dark"] .co-success-sub,:root[data-theme="dark"] .co-success-order{color:var(--text-muted)}
+        :root[data-theme="dark"] .co-success-order{border-color:var(--border)}
+        :root[data-theme="dark"] .co-success-order strong{color:var(--text)}
+        :root[data-theme="dark"] .co-success-kicker{color:#8fc0f5}
+
       `}</style>
       <div className="app" onClick={(event) => {
         if (event.target instanceof Element && !event.target.closest(".category-navigation")) {
