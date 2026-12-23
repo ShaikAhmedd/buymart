@@ -609,12 +609,10 @@ function App() {
   const [openFilter, setOpenFilter] = useState(null);
   const [favorites, setFavorites] = useState([]);
   const [showFavorites, setShowFavorites] = useState(false);
+  const [showMobileFilters, setShowMobileFilters] = useState(false);
 
   const allBrands = useMemo(() => [...new Set(products.map((p) => p.brand))].sort(), []);
   const hasActiveFilters = filterBrands.length > 0 || filterMaxPrice < 180000 || filterMinRating > 0;
-  function clearFilters() { setFilterBrands([]); setFilterMaxPrice(180000); setFilterMinRating(0); }
-  function toggleBrand(brand) { setFilterBrands((c) => c.includes(brand) ? c.filter((b) => b !== brand) : [...c, brand]); }
-
   function clearFilters() { setFilterBrands([]); setFilterMaxPrice(180000); setFilterMinRating(0); }
   function toggleBrand(brand) {
     setFilterBrands((cur) => cur.includes(brand) ? cur.filter((b) => b !== brand) : [...cur, brand]);
@@ -860,7 +858,13 @@ function App() {
         @media(prefers-reduced-motion:reduce){.hero-collage{animation:none!important}}
         .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:17px}.section-title{margin:0;font:600 25px Manrope,sans-serif;letter-spacing:-.055em;color:#29362d}.section-subtitle{margin:6px 0 0;color:#7a8078;font-size:11px}.sort-select{border:1px solid #e0dfd8;background:#fbfaf7;color:#4f574e;padding:10px 12px;font-size:10px;outline:none}
         .shop-layout{display:grid;grid-template-columns:220px 1fr;gap:28px;align-items:start}
+        .filter-mobile-bar{display:none}
         .filter-sidebar{background:#fff;border:1px solid #e2e6ec;border-radius:8px;padding:18px;position:sticky;top:16px}
+        .filter-mobile-toggle{width:100%;min-height:48px;padding:12px 14px;border:1px solid #dce2e9;border-radius:10px;background:#fff;color:var(--palette-charcoal);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:12px}
+        .filter-mobile-toggle-left{display:flex;align-items:center;gap:10px}
+        .filter-mobile-count{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--palette-blue);color:#fff;font-size:10px;font-weight:700;display:inline-grid;place-items:center}
+        .filter-mobile-toggle-caret{font-size:20px;line-height:1;color:var(--palette-blue)}
+        .filter-mobile-clear{min-height:44px;padding:10px 4px;border:0;background:none;color:var(--palette-blue);font-size:12px;font-weight:600;white-space:nowrap}
         .filter-sidebar-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #eef0f4}
         .filter-sidebar-head span{font:700 13px Manrope,sans-serif;color:var(--palette-charcoal)}
         .filter-clear{border:0;background:none;color:var(--palette-blue);font-size:10px;padding:0;cursor:pointer}
@@ -913,10 +917,10 @@ function App() {
 
         @media(max-width:1000px){.app{padding:0 4%}.hero{margin:0 -4%;padding:0 4%}.product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.header{grid-template-columns:1fr minmax(190px,360px) 1fr;gap:15px}}
         @media(max-width:850px) and (min-width:701px){.header{grid-template-columns:auto minmax(0,1fr) auto;gap:14px}.header-actions{gap:12px}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}.hero-inner{grid-template-columns:1fr 1fr;min-height:420px}.hero-left{padding:52px 24px 52px 0}.hero-collage{height:380px}.product-detail-layout{gap:26px}.product-detail-image-stage{height:400px}.product-detail-copy h1{font-size:clamp(26px,3.8vw,36px)}}
-        @media(max-width:700px){.app{padding:0 18px}.hero{margin:0 -18px;padding:0 18px}.top-strip{font-size:8px}.header{height:auto;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"logo actions" "search search";align-items:center;gap:10px 12px;padding:12px 0 14px}.logo{grid-area:logo;width:132px;height:34px;min-width:0}.search{grid-area:search;width:100%;height:40px;min-width:0}.header-actions{grid-area:actions;gap:10px;justify-content:flex-end;align-items:center;flex-wrap:nowrap}.header-actions .action{padding:6px 0;gap:5px;font-size:10px}.header-actions .action-icon{font-size:17px}.header-actions .signin-action{padding:7px 10px}.header-actions .action-label{display:inline;white-space:nowrap}.hero-inner{grid-template-columns:1fr;min-height:0;gap:8px}.hero-left{padding:32px 0 10px;order:1}.hero-right{display:flex;justify-content:center;order:2;padding:0 0 28px}.hero-collage{max-width:min(100%,420px);height:min(62vw,320px)}.hero-deal-badge{font-size:8px;padding:6px 10px;margin-bottom:18px}.hero-headline{font-size:clamp(28px,8.2vw,40px);line-height:1.1;margin-bottom:16px}.hero-sub{font-size:12px;line-height:1.7;margin-bottom:22px;max-width:none}.hero-actions{display:flex;flex-direction:column;align-items:stretch;gap:12px;margin-bottom:24px}.hero-btn-primary,.hero-btn-secondary{width:100%;justify-content:center;padding:13px 18px;font-size:11px}.hero-trust{gap:8px 12px}.hero-trust span{font-size:9px}.hero-trust-dot{display:none}.section-title{font-size:22px}.section-head{align-items:flex-start}.sort-select{max-width:135px;padding:8px 7px;font-size:9px}.filters{gap:6px;margin-bottom:16px}.filter{padding:7px 11px;font-size:9px}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-bottom:48px}.product-visual{height:170px}.product-copy{padding:11px 9px}.product-copy h3{font-size:11px}.price-row{flex-wrap:wrap;gap:3px}.price-row strong{font-size:12px}.price-row del{font-size:8px}.card-bottom{align-items:flex-end;gap:4px;font-size:8px}.add-button{padding:7px;font-size:8px}.phone-device{transform:scale(.88) rotate(-9deg) rotateY(-12deg)}.footer{gap:12px;align-items:center}.footer span:last-child{text-align:right}}
+        @media(max-width:700px){.app{padding:0 18px}.hero{margin:0 -18px;padding:0 18px}.top-strip{font-size:8px}.header{height:auto;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"logo actions" "search search";align-items:center;gap:10px 12px;padding:12px 0 14px}.logo{grid-area:logo;width:132px;height:34px;min-width:0}.search{grid-area:search;width:100%;height:40px;min-width:0}.header-actions{grid-area:actions;gap:10px;justify-content:flex-end;align-items:center;flex-wrap:nowrap}.header-actions .action{padding:6px 0;gap:5px;font-size:10px}.header-actions .action-icon{font-size:17px}.header-actions .signin-action{padding:7px 10px}.header-actions .action-label{display:inline;white-space:nowrap}.hero-inner{grid-template-columns:1fr;min-height:0;gap:8px}.hero-left{padding:32px 0 10px;order:1}.hero-right{display:flex;justify-content:center;order:2;padding:0 0 28px}.hero-collage{max-width:min(100%,420px);height:min(62vw,320px)}.hero-deal-badge{font-size:8px;padding:6px 10px;margin-bottom:18px}.hero-headline{font-size:clamp(28px,8.2vw,40px);line-height:1.1;margin-bottom:16px}.hero-sub{font-size:12px;line-height:1.7;margin-bottom:22px;max-width:none}.hero-actions{display:flex;flex-direction:column;align-items:stretch;gap:12px;margin-bottom:24px}.hero-btn-primary,.hero-btn-secondary{width:100%;justify-content:center;padding:13px 18px;font-size:11px}.hero-trust{gap:8px 12px}.hero-trust span{font-size:9px}.hero-trust-dot{display:none}.section-title{font-size:22px}.section-head{align-items:flex-start;gap:12px;flex-wrap:wrap}.sort-select{max-width:150px;min-height:40px;padding:9px 10px;font-size:10px}.filters{gap:6px;margin-bottom:16px}.filter{padding:7px 11px;font-size:9px}.shop-layout{grid-template-columns:1fr;gap:14px}.filter-mobile-bar{display:flex;align-items:center;gap:12px}.filter-sidebar{position:static;top:auto;padding:16px;display:none}.filter-sidebar.is-mobile-open{display:block}.filter-sidebar-head{display:none}.filter-group{margin-bottom:16px;padding-bottom:16px}.filter-price-presets{gap:8px}.filter-preset{min-height:36px;padding:7px 12px;font-size:10px}.filter-check{min-height:36px;font-size:12px;gap:10px}.filter-check input{width:16px;height:16px}.filter-rating-btn{min-height:40px;padding:9px 12px;font-size:12px}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding-bottom:40px}.product-visual{height:170px}.product-copy{padding:12px 10px 11px}.product-copy h3{font-size:11px;line-height:1.35}.price-row{flex-wrap:wrap;gap:4px}.price-row strong{font-size:12px}.price-row del{font-size:8px}.card-bottom{align-items:center;gap:8px;font-size:9px;flex-wrap:wrap}.add-button{min-height:38px;padding:8px 10px;font-size:9px;justify-content:center}.pagination{gap:6px;flex-wrap:wrap;padding-bottom:40px}.pagination-btn{min-width:40px;min-height:40px}.phone-device{transform:scale(.88) rotate(-9deg) rotateY(-12deg)}.footer{gap:12px;align-items:center}.footer span:last-child{text-align:right}}
         @media(max-width:700px){.category-tabs{justify-content:flex-start;flex-wrap:nowrap;overflow-x:visible}.category-tab:not(:first-child){display:none}.category-tab:first-child{width:100%;justify-content:space-between;padding:12px}.category-menu-panel{max-height:calc(100vh - 180px);overflow-y:auto;padding:17px 15px 13px}.category-menu-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.category-menu-products{grid-template-columns:1fr;gap:2px}.category-menu-product strong{max-width:180px}.category-menu-heading h3{font-size:17px}}
         @media(max-width:700px){.product-detail-page{padding:18px 0 48px}.product-detail-layout{grid-template-columns:1fr;gap:22px}.product-detail-image-stage{height:min(78vw,380px)}.product-detail-copy{padding:0}.product-detail-copy h1{font-size:30px}.product-detail-specs div{grid-template-columns:110px 1fr}.product-detail-add{max-width:none}}
-        @media(max-width:370px){.app{padding:0 12px}.hero{margin:0 -12px;padding:0 12px}.logo{width:118px;height:30px}.header-actions{gap:8px}.header-actions .action-label{display:none}.header-actions .signin-action .action-label{display:inline}.header-actions .signin-action{padding:7px 8px}.product-visual{height:150px}.product-tag{font-size:7px}.card-bottom{flex-direction:column;align-items:flex-start}.add-button{align-self:stretch;justify-content:center}.hero-headline{font-size:26px}.hero-actions{gap:10px}.category-menu-category{gap:7px;padding:7px 5px}.category-menu-category strong{font-size:9px}}
+        @media(max-width:370px){.app{padding:0 12px}.hero{margin:0 -12px;padding:0 12px}.logo{width:118px;height:30px}.header-actions{gap:8px}.header-actions .action-label{display:none}.header-actions .signin-action .action-label{display:inline}.header-actions .signin-action{padding:7px 8px}.product-grid{grid-template-columns:1fr;gap:14px}.product-visual{height:190px}.product-tag{font-size:7px}.card-bottom{flex-direction:row;align-items:center}.add-button{align-self:auto;min-width:110px}.hero-headline{font-size:26px}.hero-actions{gap:10px}.category-menu-category{gap:7px;padding:7px 5px}.category-menu-category strong{font-size:9px}}
         @media(prefers-reduced-motion:reduce){.category-menu-panel,.category-menu-footer button span{animation:none!important;transition:none!important}}
         :root{--palette-blue:#387FC8;--palette-gold:#F3B552;--palette-charcoal:#393943;--bg:#f6f7fa;--surface:#ffffff;--surface-alt:#fbfaf7;--surface-muted:#f0f2f5;--border:#e1e5eb;--border-soft:#e8ebf0;--text:#393943;--text-muted:#6f717b;--text-soft:#777985;color:var(--text);background:var(--bg);color-scheme:light}
         :root[data-theme="dark"]{--palette-blue:#5aa3ea;--palette-gold:#f3b552;--palette-charcoal:#eef1f5;--bg:#12161d;--surface:#1a1f29;--surface-alt:#1d2330;--surface-muted:#202733;--border:#323a48;--border-soft:#2b3340;--text:#eef1f5;--text-muted:#b5bdc9;--text-soft:#9aa4b3;color:var(--text);background:var(--bg);color-scheme:dark}
@@ -1008,6 +1012,9 @@ function App() {
         :root[data-theme="dark"] .filter-sidebar-head{border-color:var(--border)}
         :root[data-theme="dark"] .filter-sidebar-head span{color:var(--text)}
         :root[data-theme="dark"] .filter-clear{color:var(--palette-blue)}
+        :root[data-theme="dark"] .filter-mobile-toggle{background:var(--surface);border-color:var(--border);color:var(--text)}
+        :root[data-theme="dark"] .filter-mobile-toggle-caret{color:var(--palette-blue)}
+        :root[data-theme="dark"] .filter-mobile-clear{color:var(--palette-blue)}
         :root[data-theme="dark"] .filter-group{border-color:var(--border)}
         :root[data-theme="dark"] .filter-group-title{color:var(--text-soft)}
         :root[data-theme="dark"] .filter-price-labels{color:var(--text)}
@@ -1339,7 +1346,24 @@ function App() {
             <main id="electronics">
               <div className="section-head"><div><h2 className="section-title">{showFavorites ? "Your favorites" : "Find your next favorite"}</h2><p className="section-subtitle">{shownProducts.length} electronics picks across {categories.length - 1} categories · Prices in Indian rupees</p></div><select className="sort-select" aria-label="Sort electronics" value={sort} onChange={(event) => setSort(event.target.value)}><option value="featured">Sort: Featured</option><option value="price-low">Price: Low to high</option><option value="price-high">Price: High to low</option><option value="rating">Top rated</option></select></div>
               <div className="shop-layout">
-                <aside className="filter-sidebar" aria-label="Filter products">
+                <div className="filter-mobile-bar">
+                  <button
+                    type="button"
+                    className={`filter-mobile-toggle${showMobileFilters ? " is-open" : ""}`}
+                    onClick={() => setShowMobileFilters((v) => !v)}
+                    aria-expanded={showMobileFilters}
+                    aria-controls="filter-sidebar"
+                  >
+                    <span className="filter-mobile-toggle-left">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M4 5h16M7 12h10M10 19h4" strokeLinecap="round"/></svg>
+                      <span>Filters</span>
+                      {hasActiveFilters && <span className="filter-mobile-count">{[filterBrands.length > 0, filterMaxPrice < 180000, filterMinRating > 0].filter(Boolean).length}</span>}
+                    </span>
+                    <span className="filter-mobile-toggle-caret" aria-hidden="true">{showMobileFilters ? "−" : "+"}</span>
+                  </button>
+                  {hasActiveFilters && <button type="button" className="filter-mobile-clear" onClick={clearFilters}>Clear all</button>}
+                </div>
+                <aside id="filter-sidebar" className={`filter-sidebar${showMobileFilters ? " is-mobile-open" : ""}`} aria-label="Filter products">
                   <div className="filter-sidebar-head">
                     <span>Filters</span>
                     {hasActiveFilters && <button className="filter-clear" onClick={clearFilters}>Clear all</button>}
