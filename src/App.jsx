@@ -1526,8 +1526,8 @@ function App() {
               </main>
           </>
         )}
-        <div className="particle-banner" aria-hidden="true">
-          <FooterParticles />
+        <div id="particle-banner" className="particle-banner" aria-hidden="true">
+          <FooterParticles targetId="particle-banner" />
         </div>
         <footer className="footer"><strong>BuyMart</strong><span>Good tech. Better everyday.</span><span>© 2026 BuyMart</span></footer>
       </div>
