@@ -982,6 +982,9 @@ function App() {
         :root[data-theme="dark"] .search-suggestion-info small,:root[data-theme="dark"] .search-suggestions-empty{color:var(--text-soft)}
         :root[data-theme="dark"] .search-suggestion-price{color:var(--palette-blue)}
         :root[data-theme="dark"] .action{color:var(--text)}
+        :root[data-theme="dark"] .signin-action{background:transparent;border-color:#6a8098;color:var(--text)}
+        :root[data-theme="dark"] .signin-action:hover{background:rgba(255,255,255,0.06);border-color:#9bb3cc;color:#fff}
+        :root[data-theme="dark"] .signin-action .signin-icon{color:inherit}
         :root[data-theme="dark"] .count{background:var(--palette-blue);color:#fff}
         :root[data-theme="dark"] .category-navigation{border-color:var(--border);background:var(--bg)}
         :root[data-theme="dark"] .category-tab{color:var(--text-muted)}
