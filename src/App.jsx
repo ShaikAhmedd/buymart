@@ -957,8 +957,6 @@ function App() {
         :root[data-theme="dark"]{--palette-blue:#5aa3ea;--palette-gold:#f3b552;--palette-charcoal:#eef1f5;--bg:#12161d;--surface:#1a1f29;--surface-alt:#1d2330;--surface-muted:#202733;--border:#323a48;--border-soft:#2b3340;--text:#eef1f5;--text-muted:#b5bdc9;--text-soft:#9aa4b3;color:var(--text);background:var(--bg);color-scheme:dark}
         body{background:var(--bg);color:var(--text);transition:background .2s ease,color .2s ease}
         .app{background:transparent}
-        .site-sticky{background:var(--bg)}
-        @media(min-width:1024px){.site-sticky{position:sticky;top:0;z-index:40;background:var(--bg)}}
         .top-strip{border-color:#e1e5eb;color:#686a75}.top-strip span:last-child{color:var(--palette-charcoal)}
         .header{border-color:#e1e5eb}
         .search{border-color:#dbe4ef;background:#fff;color:#737582}.search input{color:var(--palette-charcoal)}.action{color:var(--palette-charcoal)}.count{background:var(--palette-blue);color:#fff}
@@ -1163,13 +1161,17 @@ function App() {
         :root[data-theme="dark"] .co-success-order strong{color:var(--text)}
         :root[data-theme="dark"] .co-success-kicker{color:#8fc0f5}
 
+
+        @media(min-width:1024px){
+          .category-navigation{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid #e1e5eb}
+          :root[data-theme="dark"] .category-navigation{background:rgba(18,22,29,.95);border-bottom-color:#323a48}
+        }
       `}</style>
       <div className="app" onClick={(event) => {
         if (event.target instanceof Element && !event.target.closest(".category-navigation")) {
           setOpenCategoryMenu(null);
         }
       }}>
-        <div className="site-sticky">
         <div className="top-strip"><span>Free delivery on orders over ₹25,000</span><span>Easy returns · Secure checkout</span></div>
         <header className="header">
           <a className="logo" href={baseUrl} aria-label="BuyMart home"><img className="logo-image" src={assetUrl("/images/buymart-logo.png")} alt="" /></a>
@@ -1353,7 +1355,7 @@ function App() {
             </div>
           )}
         </nav>
-        </div>
+
 
         {isCheckoutPage ? (
           <CheckoutPage isPage cart={cart} cartTotal={cartTotal} onClose={closeCheckout} onConfirm={() => { closeCheckout(); setCartOpen(false); setCart([]); setToast("Order placed! Thank you for shopping with BuyMart."); window.setTimeout(() => setToast(""), 3500); }} />
