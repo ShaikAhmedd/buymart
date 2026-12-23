@@ -957,6 +957,8 @@ function App() {
         :root[data-theme="dark"]{--palette-blue:#5aa3ea;--palette-gold:#f3b552;--palette-charcoal:#eef1f5;--bg:#12161d;--surface:#1a1f29;--surface-alt:#1d2330;--surface-muted:#202733;--border:#323a48;--border-soft:#2b3340;--text:#eef1f5;--text-muted:#b5bdc9;--text-soft:#9aa4b3;color:var(--text);background:var(--bg);color-scheme:dark}
         body{background:var(--bg);color:var(--text);transition:background .2s ease,color .2s ease}
         .app{background:transparent}
+        .site-sticky{background:var(--bg)}
+        @media(min-width:1024px){.site-sticky{position:sticky;top:0;z-index:40;background:var(--bg)}}
         .top-strip{border-color:#e1e5eb;color:#686a75}.top-strip span:last-child{color:var(--palette-charcoal)}
         .header{border-color:#e1e5eb}
         .search{border-color:#dbe4ef;background:#fff;color:#737582}.search input{color:var(--palette-charcoal)}.action{color:var(--palette-charcoal)}.count{background:var(--palette-blue);color:#fff}
@@ -968,12 +970,11 @@ function App() {
         .product-card{background:#fff;border-color:#e2e6ec}.product-visual{background:linear-gradient(145deg,#eff5fb,#f9f6ef)}.product-tag{color:var(--palette-blue)}.favorite-button{background:#fff;color:var(--palette-charcoal)}.favorite-button.is-favorite{background:var(--palette-gold);color:var(--palette-charcoal)}
         .product-meta{color:#696b76}.rating{color:var(--palette-charcoal)}.rating .rating-star{color:var(--palette-gold)}.rating small,.storage{color:#777985}.product-copy h3{color:var(--palette-charcoal)}.price-row strong{color:var(--palette-charcoal)}.discount{color:var(--palette-blue)}.card-bottom{border-color:#e8ebf0;color:#777985}.add-button{background:var(--palette-blue);color:#fff}.add-button:hover{background:#2f6fae}
         .empty-state{color:#6e707b}.empty-state h3{color:var(--palette-charcoal)}
-        .particle-banner{width:calc(100% + 12.2%);margin:0 -6.1%;height:360px;display:block;overflow:hidden;background:#f0f2f5}
-        .particle-banner canvas{display:block;width:100%;height:100%;touch-action:none}
+        .particle-banner{width:100%;max-width:100%;margin:0;height:clamp(160px,28vw,360px);display:block;overflow:hidden;background:#f0f2f5;box-sizing:border-box}
+        .particle-banner canvas{display:block;width:100%;max-width:100%;height:100%;touch-action:none}
         .footer{border-top:1px solid #dfe3e9;padding:23px 0 34px;display:flex;justify-content:space-between;align-items:center;color:#6d6f79;font-size:10px}.footer strong{color:var(--palette-charcoal);font:700 12px Manrope,sans-serif}
-        @media(max-width:1000px){.particle-banner{width:calc(100% + 8%);margin:0 -4%}}
-        @media(max-width:700px){.particle-banner{width:calc(100% + 36px);margin:0 -18px;height:240px}.footer{gap:12px}.footer span:last-child{text-align:right}}
-        @media(max-width:370px){.particle-banner{width:calc(100% + 24px);margin:0 -12px;height:160px}}
+        @media(max-width:700px){.particle-banner{height:clamp(140px,42vw,220px);padding:0 4px}.footer{gap:12px}.footer span:last-child{text-align:right}}
+        @media(max-width:370px){.particle-banner{height:140px}}
         .overlay{background:#393943a8}.cart-panel{background:#fff}.cart-head{border-color:#e1e5eb}.cart-head h2,.close-button{color:var(--palette-charcoal)}.cart-item{border-color:#e5e8ed}.cart-item p{color:#6f717b}.quantity button{border-color:#dce2e9;color:var(--palette-charcoal)}.cart-total{border-color:#e1e5eb}.cart-total p{color:#777985}.checkout,.toast{background:var(--palette-blue);color:#fff}.empty-cart{color:#696b76}
         .phone-device .phone-screen,.product-stage .laptop-screen,.product-stage .tablet-screen,.product-stage .display-screen:after{background:radial-gradient(ellipse at 68% 28%,#F3B552 0%,#F3B55255 18%,transparent 38%),radial-gradient(ellipse at 27% 72%,#387FC8 0%,#387FC888 34%,transparent 58%),linear-gradient(140deg,#393943,#393943 56%,#25252e)}
         .watch-face{background:radial-gradient(circle at center,#387FC8 0,#393943 68%);color:#fff}.watch-face i{background:var(--palette-gold)}
@@ -1168,18 +1169,27 @@ function App() {
           setOpenCategoryMenu(null);
         }
       }}>
+        <div className="site-sticky">
         <div className="top-strip"><span>Free delivery on orders over ₹25,000</span><span>Easy returns · Secure checkout</span></div>
         <header className="header">
           <a className="logo" href={baseUrl} aria-label="BuyMart home"><img className="logo-image" src={assetUrl("/images/buymart-logo.png")} alt="" /></a>
-          <div className="search">
+          <form className="search" role="search" autoComplete="off" onSubmit={(e) => e.preventDefault()}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" /></svg>
             <input
+              type="search"
+              name="q"
+              autoComplete="off"
+              spellCheck={false}
               value={query}
               onChange={(event) => {
-                setQuery(event.target.value);
+                const next = event.target.value;
+                const userInitiated = Boolean(event.nativeEvent?.isTrusted) && document.activeElement === event.target;
+                // Ignore autofill/programmatic mutations when the user isn't interacting with search.
+                if (!userInitiated && !searchFocused) return;
+                setQuery(next);
                 setSelectedSearchProductId(null);
                 setActiveSuggestionIndex(-1);
-                setSearchFocused(true);
+                if (userInitiated && next.trim()) setSearchFocused(true);
               }}
               onFocus={() => setSearchFocused(true)}
               onBlur={() => {
@@ -1256,7 +1266,7 @@ function App() {
                 </div>
               )
             )}
-          </div>
+          </form>
           <div className="header-actions">
             <button className="action theme-toggle" type="button" onClick={toggleTheme} aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} aria-pressed={theme === "dark"} title={theme === "dark" ? "Light mode" : "Dark mode"}>
               <span className="action-icon theme-toggle-icon" aria-hidden="true">{theme === "dark" ? "☀" : "☾"}</span>
@@ -1343,6 +1353,7 @@ function App() {
             </div>
           )}
         </nav>
+        </div>
 
         {isCheckoutPage ? (
           <CheckoutPage isPage cart={cart} cartTotal={cartTotal} onClose={closeCheckout} onConfirm={() => { closeCheckout(); setCartOpen(false); setCart([]); setToast("Order placed! Thank you for shopping with BuyMart."); window.setTimeout(() => setToast(""), 3500); }} />

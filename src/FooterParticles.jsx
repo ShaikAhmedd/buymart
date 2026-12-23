@@ -16,6 +16,7 @@ export default function FooterParticles() {
     function build() {
       W = canvas.offsetWidth;
       H = canvas.offsetHeight;
+      if (!W || !H) return;
       scale = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width  = Math.round(W * scale);
       canvas.height = Math.round(H * scale);
@@ -24,13 +25,24 @@ export default function FooterParticles() {
       mask.width  = W;
       mask.height = H;
 
-      const size = Math.min(W / 3.2, H / 1.7);
-      const cy   = H * 0.46;
+      const pad = Math.max(16, W * 0.06);
+      const maxW = W - pad * 2;
+      let size = Math.min(maxW / 3.1, H * 0.42, 220);
 
       m.clearRect(0, 0, W, H);
       m.textAlign    = "center";
       m.textBaseline = "middle";
       m.fillStyle    = "#fff";
+
+      m.font = `900 ${size}px Arial, sans-serif`;
+      const w1 = m.measureText("Buymart").width;
+      if (w1 > maxW) size *= maxW / w1;
+
+      m.font = `700 ${size * 0.19}px Arial, sans-serif`;
+      const w2 = m.measureText("E L E C T R O N I C S").width;
+      if (w2 > maxW * 0.94) size *= (maxW * 0.94) / w2;
+
+      const cy = H * 0.48;
       m.font = `900 ${size}px Arial, sans-serif`;
       m.fillText("Buymart", W / 2, cy - size * 0.16);
       m.font = `700 ${size * 0.19}px Arial, sans-serif`;
@@ -38,7 +50,7 @@ export default function FooterParticles() {
 
       const data = m.getImageData(0, 0, W, H).data;
       particles = [];
-      const gap = W < 600 ? 2 : 2.5;
+      const gap = W < 420 ? 2 : W < 700 ? 2.3 : 2.5;
 
       for (let y = 0; y < H; y += gap) {
         for (let x = 0; x < W; x += gap) {
@@ -71,14 +83,17 @@ export default function FooterParticles() {
     canvas.addEventListener("pointerleave", clearMouse);
 
     function frame(t) {
+      if (!W || !H) { animId = requestAnimationFrame(frame); return; }
       const dt = Math.min(2, (t - last) / 16.67 || 1);
       last = t;
 
-      ctx.fillStyle = "#f0f2f5";
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      ctx.fillStyle = isDark ? "#171c24" : "#f0f2f5";
       ctx.fillRect(0, 0, W, H);
 
-      const radius = Math.min(100, Math.max(52, W * 0.085));
+      const radius = Math.min(100, Math.max(42, W * 0.085));
       const r2     = radius * radius;
+      const base = isDark ? "238,241,245" : "30,30,30";
 
       for (const p of particles) {
         const dx = p.x - mouse.x;
@@ -102,7 +117,7 @@ export default function FooterParticles() {
         const a = 0.34 + p.bright * 0.48 + Math.sin(t * 0.0015 + p.phase) * 0.08;
         ctx.fillStyle = p.accent
           ? `rgba(56,180,220,${a})`
-          : `rgba(30,30,30,${a})`;
+          : `rgba(${base},${a})`;
         ctx.fillRect(p.x, p.y, 1.45, 1.45);
       }
 
@@ -134,7 +149,7 @@ export default function FooterParticles() {
     <canvas
       ref={canvasRef}
       aria-label="Buymart Electronics interactive particle logo"
-      style={{ display: "block", width: "100%", height: "220px", touchAction: "none" }}
+      style={{ display: "block", width: "100%", height: "100%", touchAction: "none" }}
     />
   );
 }
